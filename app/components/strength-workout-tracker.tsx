@@ -1,161 +1,48 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Shuffle } from "lucide-react";
 import styles from "./strength-workout-tracker.module.css";
+import {
+  DAY_TEMPLATES,
+  WorkoutExercise,
+  generateDayWorkout,
+} from "./exercise-library";
 
-type Exercise = {
-  id: string;
-  circuit: string;
-  name: string;
-  muscleGroup: string;
-  movement: string;
-  reps: string;
-  sets: number | string;
-  notes: string;
-};
-
-type DayPlan = {
-  title: string;
-  subtitle: string;
-  exercises: Exercise[];
-  timeBreakdown: string;
-};
-
-type WorkoutData = Record<string, DayPlan>;
+const initialWorkouts = (): Record<string, WorkoutExercise[]> =>
+  Object.fromEntries(
+    DAY_TEMPLATES.map((template) => [
+      template.key,
+      generateDayWorkout(template),
+    ]),
+  );
 
 const StrengthWorkoutTracker = () => {
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [completedExercises, setCompletedExercises] = useState<
     Record<string, boolean>
   >({});
+  const [dayWorkouts, setDayWorkouts] =
+    useState<Record<string, WorkoutExercise[]>>(initialWorkouts);
 
-  const workoutData: WorkoutData = {
-    wednesday: {
-      title: "Wednesday: Upper-Dominant + Bilateral Lower",
-      subtitle: "Upper focus with bilateral lower work",
-      exercises: [
-        {
-          id: "wed-a1",
-          circuit: "A",
-          name: "Dumbbell Floor Press",
-          muscleGroup: "Chest/Shoulders",
-          movement: "Horizontal Press",
-          reps: "8–10",
-          sets: 4,
-          notes: "Flat bench or floor; controlled tempo",
-        },
-        {
-          id: "wed-a2",
-          circuit: "A",
-          name: "Goblet Box Squat",
-          muscleGroup: "Quads/Lower Body",
-          movement: "Bilateral Lower",
-          reps: "10–12",
-          sets: 4,
-          notes: 'Use dumbbell or kettlebell; 20–24" box',
-        },
-        {
-          id: "wed-b1",
-          circuit: "B",
-          name: "Dumbbell Rows",
-          muscleGroup: "Back/Lats",
-          movement: "Horizontal Pull",
-          reps: "10–12",
-          sets: 3,
-          notes: "Single-arm supported row; alternate sides",
-        },
-        {
-          id: "wed-b2",
-          circuit: "B",
-          name: "Dumbbell Lateral Raise",
-          muscleGroup: "Shoulders",
-          movement: "Isolation/Conditioning",
-          reps: "12–15",
-          sets: 3,
-          notes: "High rep, controlled; light-moderate weight",
-        },
-        {
-          id: "wed-c",
-          circuit: "C",
-          name: "Sled Push or Sandbag Carry Finisher",
-          muscleGroup: "Full Body/Conditioning",
-          movement: "Metabolic",
-          reps: "45–60 sec",
-          sets: "2–3",
-          notes: "30–45 sec rest between rounds",
-        },
-      ],
-      timeBreakdown: "Circuits A & B ≈ 22 min | Finisher ≈ 5–7 min",
-    },
-    friday: {
-      title: "Friday: Lower-Dominant + Pulling/Core",
-      subtitle: "Lower focus with upper conditioning",
-      exercises: [
-        {
-          id: "fri-a1",
-          circuit: "A",
-          name: "Hex Bar Deadlift or KB Front Squat Variation",
-          muscleGroup: "Posterior Chain/Quads",
-          movement: "Bilateral Power Lift",
-          reps: "6–8",
-          sets: 4,
-          notes: "Heavy focus; explosive but controlled",
-        },
-        {
-          id: "fri-a2",
-          circuit: "A",
-          name: "Single-Leg Dumbbell RDL",
-          muscleGroup: "Glutes/Hamstrings/Balance",
-          movement: "Single-Leg Hinge",
-          reps: "8–10/leg",
-          sets: 4,
-          notes: "Alternating legs; emphasize hip hinge",
-        },
-        {
-          id: "fri-b1",
-          circuit: "B",
-          name: "Dumbbell Incline Press",
-          muscleGroup: "Chest/Front Delts",
-          movement: "Incline Press",
-          reps: "10–12",
-          sets: 3,
-          notes: "Use slant board; lighter than floor press",
-        },
-        {
-          id: "fri-b2",
-          circuit: "B",
-          name: "Single-Leg Lateral Lunge or Lateral Box Step Down",
-          muscleGroup: "Adductors/Glutes/Stability",
-          movement: "Single-Leg Lateral",
-          reps: "10–12/leg",
-          sets: 3,
-          notes: "Slant board or box; explosive without load",
-        },
-        {
-          id: "fri-c",
-          circuit: "C",
-          name: "Medicine Ball Slam or Burpee Variation Finisher",
-          muscleGroup: "Full Body/Core/Conditioning",
-          movement: "Metabolic/Power",
-          reps: "8–10 reps",
-          sets: 3,
-          notes: "30 sec work / 30 sec rest",
-        },
-      ],
-      timeBreakdown: "Circuits A & B ≈ 22 min | Finisher ≈ 5–7 min",
-    },
-  };
-
-  const toggleExercise = (id: string) => {
+  const toggleExercise = (instanceId: string) => {
     setCompletedExercises((prev) => ({
       ...prev,
-      [id]: !prev[id],
+      [instanceId]: !prev[instanceId],
     }));
   };
 
-  const groupByCircuit = (exercises: Exercise[]) => {
-    const groups: Record<string, Exercise[]> = {};
+  const shuffleDay = (key: string) => {
+    const template = DAY_TEMPLATES.find((t) => t.key === key);
+    if (!template) return;
+    setDayWorkouts((prev) => ({
+      ...prev,
+      [key]: generateDayWorkout(template),
+    }));
+  };
+
+  const groupByCircuit = (exercises: WorkoutExercise[]) => {
+    const groups: Record<string, WorkoutExercise[]> = {};
     exercises.forEach((exercise) => {
       if (!groups[exercise.circuit]) {
         groups[exercise.circuit] = [];
@@ -170,14 +57,16 @@ const StrengthWorkoutTracker = () => {
       <div className={styles.tracker}>
         <h1 className={styles.heading}>Strength Workout Tracker</h1>
         <div className={styles.dayPicker}>
-          {Object.entries(workoutData).map(([key, day]) => (
+          {DAY_TEMPLATES.map((template) => (
             <button
-              key={key}
+              key={template.key}
               className={styles.dayCard}
-              onClick={() => setSelectedDay(key)}
+              onClick={() => setSelectedDay(template.key)}
             >
-              <div className={styles.dayCardTitle}>{day.title}</div>
-              <div className={styles.dayCardSubtitle}>{day.subtitle}</div>
+              <div className={styles.dayCardTitle}>{template.title}</div>
+              <div className={styles.dayCardSubtitle}>
+                {template.subtitle}
+              </div>
             </button>
           ))}
         </div>
@@ -185,11 +74,12 @@ const StrengthWorkoutTracker = () => {
     );
   }
 
-  const day = workoutData[selectedDay];
-  const circuits = groupByCircuit(day.exercises);
-  const totalCount = day.exercises.length;
-  const completedCount = day.exercises.filter(
-    (exercise) => completedExercises[exercise.id],
+  const template = DAY_TEMPLATES.find((t) => t.key === selectedDay)!;
+  const exercises = dayWorkouts[selectedDay];
+  const circuits = groupByCircuit(exercises);
+  const totalCount = exercises.length;
+  const completedCount = exercises.filter(
+    (exercise) => completedExercises[exercise.instanceId],
   ).length;
 
   return (
@@ -201,24 +91,36 @@ const StrengthWorkoutTracker = () => {
         ← Back to days
       </button>
 
-      <h1 className={styles.heading}>{day.title}</h1>
-      <p className={styles.subtitle}>{day.subtitle}</p>
+      <div className={styles.headerRow}>
+        <div>
+          <h1 className={styles.heading}>{template.title}</h1>
+          <p className={styles.subtitle}>{template.subtitle}</p>
+        </div>
+        <button
+          className={styles.shuffleButton}
+          onClick={() => shuffleDay(selectedDay)}
+        >
+          <Shuffle size={14} />
+          Shuffle exercises
+        </button>
+      </div>
+
       <p className={styles.progress}>
         {completedCount} / {totalCount} exercises completed
       </p>
 
-      {Object.entries(circuits).map(([circuit, exercises]) => (
+      {Object.entries(circuits).map(([circuit, circuitExercises]) => (
         <div key={circuit} className={styles.circuit}>
           <h2 className={styles.circuitTitle}>Circuit {circuit}</h2>
-          {exercises.map((exercise) => {
-            const isDone = !!completedExercises[exercise.id];
+          {circuitExercises.map((exercise) => {
+            const isDone = !!completedExercises[exercise.instanceId];
             return (
               <div
-                key={exercise.id}
+                key={exercise.instanceId}
                 className={`${styles.exercise} ${
                   isDone ? styles.exerciseDone : ""
                 }`}
-                onClick={() => toggleExercise(exercise.id)}
+                onClick={() => toggleExercise(exercise.instanceId)}
               >
                 <div className={styles.checkbox}>
                   {isDone && <Check size={16} />}
@@ -232,6 +134,13 @@ const StrengthWorkoutTracker = () => {
                     {exercise.sets} sets × {exercise.reps}
                   </div>
                   <div className={styles.exerciseNotes}>{exercise.notes}</div>
+                  <div className={styles.cyclingBenefits}>
+                    {exercise.cyclingBenefits.map((benefit) => (
+                      <span key={benefit} className={styles.benefitTag}>
+                        {benefit}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             );
@@ -239,7 +148,7 @@ const StrengthWorkoutTracker = () => {
         </div>
       ))}
 
-      <p className={styles.timeBreakdown}>{day.timeBreakdown}</p>
+      <p className={styles.timeBreakdown}>{template.timeBreakdown}</p>
     </div>
   );
 };
