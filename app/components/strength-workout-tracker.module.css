@@ -1,0 +1,181 @@
+.tracker {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.heading {
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.progress {
+  font-size: 0.9rem;
+  color: #444;
+  margin-bottom: 20px;
+}
+
+.backButton {
+  background: none;
+  border: none;
+  color: #444;
+  cursor: pointer;
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+  padding: 0;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shuffleButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #ddd;
+  border-radius: var(--border-radius, 12px);
+  background: #fff;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.shuffleButton:hover {
+  border-color: #999;
+}
+
+.dayPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dayCard {
+  text-align: left;
+  border: 1px solid #ddd;
+  border-radius: var(--border-radius, 12px);
+  padding: 16px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.dayCard:hover {
+  border-color: #999;
+}
+
+.dayCardTitle {
+  font-weight: 600;
+}
+
+.dayCardSubtitle {
+  color: #666;
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+
+.circuit {
+  margin-bottom: 20px;
+}
+
+.circuitTitle {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
+.exercise {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: var(--border-radius, 12px);
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.exercise:hover {
+  background-color: #f7f7f7;
+}
+
+.exerciseDone {
+  background-color: #f0f9f0;
+  border-color: #b7e0b7;
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.exerciseDone .checkbox {
+  background-color: #4caf50;
+  border-color: #4caf50;
+  color: #fff;
+}
+
+.exerciseDetails {
+  flex: 1;
+}
+
+.exerciseName {
+  font-weight: 600;
+}
+
+.exerciseMeta {
+  color: #666;
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+
+.exerciseSetsReps {
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+.exerciseNotes {
+  color: #888;
+  font-size: 0.8rem;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.cyclingBenefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.benefitTag {
+  background: #eef6ee;
+  color: #2f6b2f;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.timeBreakdown {
+  color: #666;
+  font-size: 0.85rem;
+  margin-top: 16px;
+  text-align: center;
+}
