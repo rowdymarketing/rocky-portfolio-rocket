@@ -5,6 +5,10 @@ A quick-start template using the OpenAI [Assistants API](https://platform.openai
 <br/>
 ![OpenAI Assistants API Quickstart](https://github.com/openai/openai-assistants-quickstart/assets/27232/755e85e9-3ea4-421f-b202-3b0c435ea270)
 
+## Coffee shop phone & texting (Twilio)
+
+Customer texts, a phone menu with voicemail, and a staff dashboard at `/staff`. See [TWILIO_SETUP.md](TWILIO_SETUP.md) to set them up.
+
 ## Quickstart Setup
 
 ### 1. Clone repo
