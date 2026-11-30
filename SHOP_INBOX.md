@@ -35,52 +35,113 @@ customers never see a staff member's personal number.
 
 ## Setup
 
-### 1. Get the number
+The whole setup takes about an hour of hands-on time. Most of the wait is
+Twilio approving the texting registration (step 3), so start that early.
 
-**Option A — keep your current Spectrum number (recommended).** Port it to
-Twilio (Console → Phone Numbers → Port & Host). Customers and Google already
-know it, so nothing needs to change on Google Business. You'll need a recent
-Spectrum bill and your account PIN; porting usually takes 1–3 weeks. Don't
-cancel Spectrum until the port finishes.
+| | Where | What |
+|---|---|---|
+| Phone number | Twilio | New local number customers call and text |
+| The app | Netlify (free) | Runs the inbox and talks to Twilio |
+| Web address | GreenGeeks cPanel | `inbox.coffeeeverafter.com` points to Netlify |
+| Staff link | WordPress page | Link to the inbox next to the other employee links |
 
-**Option B — new number.** Buy a local number in the Twilio Console
-(Phone Numbers → Buy a number, with Voice + SMS), then update Google Business,
-your website, and signage.
+### 1. Create a Twilio account and buy a number
 
-### 2. Register for business texting (required in the US)
+1. Sign up at twilio.com and upgrade out of trial (add a payment method).
+   Trial accounts can only text verified numbers.
+2. Console → **Phone Numbers → Buy a number**. Search your area code and
+   pick a number with **Voice** and **SMS** checked.
+3. Note the **Account SID** and **Auth Token** from the Console home page.
 
-Carriers block texts from unregistered business numbers. In the Twilio
-Console go to **Messaging → Regulatory Compliance → A2P 10DLC** and register
-your brand and a campaign ("Customer care" fits). A small shop can usually use
-the low-volume / sole-proprietor option. Approval takes a few days to a few
-weeks; calls and voicemail work in the meantime, texts may not.
+### 2. Add a texting privacy line to the website
 
-### 3. Deploy this app
+Carriers check this during registration (step 3). Add it to any public page
+on coffeeeverafter.com, such as the WordPress page or the footer of one of
+the HTML pages:
 
-Deploy to Vercel (or any Node host) and set the environment variables listed
-in `.env.example` under "Shop inbox". `PUBLIC_BASE_URL` must match the
-deployed address exactly (e.g. `https://inbox.yourshop.com`).
+> **Text messages:** If you call or text us at (XXX) XXX-XXXX, we may reply
+> by text to answer your question. We only text customers who contact us
+> first, we never send marketing texts, and we don't share your number.
+> Message and data rates may apply. Reply STOP to opt out or HELP for help.
 
-### 4. Point the Twilio number at the app
+### 3. Register for business texting (A2P 10DLC)
+
+US carriers require this for any business texting from a local number,
+including replies, so it's needed even though you don't send marketing.
+Console → **Messaging → Regulatory Compliance → A2P 10DLC**:
+
+- **Brand:** "Low-volume standard" if the business has an EIN, otherwise
+  "Sole proprietor".
+- **Campaign use case:** **Customer Care**. Despite the name, a "campaign"
+  here is only a description of how you text.
+- **Description:** "Customers call or text Coffee Ever After with questions
+  about orders, hours, and their loyalty account. Staff reply by text to
+  answer. We only text customers who contacted us first. No marketing."
+- **How customers opt in:** "The customer contacts us first by calling or
+  texting our business number, which is listed on Google Business and our
+  website (link to the page with the privacy line)."
+- **Sample messages:**
+  - "Hi! Your loyalty account has been reset. You can sign in again now. – Coffee Ever After"
+  - "Thanks for reaching out! Yes, we're open 7am–3pm today. – Coffee Ever After"
+- Add the new phone number to the campaign once it's approved.
+
+Approval usually takes a few days to two weeks. Calls and voicemail work
+before then; texts may be blocked until it's approved.
+
+### 4. Put the app on Netlify
+
+1. Sign up at netlify.com (the free plan allows business use) and choose
+   **Add new site → Import an existing project → GitHub**, then pick this
+   repository and branch. Netlify detects Next.js automatically.
+2. Site configuration → **Environment variables**: add the "Shop inbox"
+   values from `.env.example`. Set `PUBLIC_BASE_URL` to
+   `https://inbox.coffeeeverafter.com`. To make `SESSION_SECRET`, use any
+   long random string (for example, mash 40+ random letters and numbers).
+3. Deploy. Netlify gives the site an address like
+   `something.netlify.app`; check that `/portal` loads there.
+
+### 5. Point inbox.coffeeeverafter.com at Netlify
+
+1. In Netlify: **Domain management → Add a domain** →
+   `inbox.coffeeeverafter.com`. Netlify shows the DNS record it needs.
+2. In GreenGeeks: log in → cPanel → **Zone Editor** → coffeeeverafter.com →
+   **+ CNAME Record**. Name: `inbox`, Record: your `something.netlify.app`
+   address. Save.
+3. Back in Netlify, wait for the domain to verify (minutes to a few hours).
+   Netlify adds the HTTPS certificate automatically.
+
+This only adds the `inbox.` address; the WordPress site and HTML pages are
+untouched. (If the domain's DNS isn't managed at GreenGeeks, add the same
+CNAME wherever the domain is registered.)
+
+### 6. Point the Twilio number at the app
 
 Console → Phone Numbers → Active numbers → your number:
 
 | Setting | Value |
 |---|---|
-| Voice: *A call comes in* | Webhook, `https://YOUR-APP/api/twilio/voice`, HTTP POST |
-| Voice: *Call status changes* | `https://YOUR-APP/api/twilio/call-status` (optional, missed-call alerts) |
-| Messaging: *A message comes in* | Webhook, `https://YOUR-APP/api/twilio/sms`, HTTP POST |
+| Voice: *A call comes in* | Webhook, `https://inbox.coffeeeverafter.com/api/twilio/voice`, HTTP POST |
+| Voice: *Call status changes* | `https://inbox.coffeeeverafter.com/api/twilio/call-status` (missed-call alerts) |
+| Messaging: *A message comes in* | Webhook, `https://inbox.coffeeeverafter.com/api/twilio/sms`, HTTP POST |
 
-### 5. Test
+### 7. Test
 
 1. Call the number from a cell, leave a voicemail. Within a minute or two
    the staff phones get a text with the transcript and a link.
 2. Text the number from a cell. Staff get an alert.
 3. Open the link, sign in, reply. The reply arrives from the shop number.
 
-Tip: on each staff phone, save the shop number as a contact ("Shop Inbox"),
-and add `/portal` to the home screen (Share → Add to Home Screen) so it
-opens like an app.
+### 8. Go live
+
+- Add a link to `https://inbox.coffeeeverafter.com/portal` on the WordPress
+  employee page.
+- On each staff phone, save the shop number as a contact ("Shop Inbox") and
+  add the inbox to the home screen (Share → Add to Home Screen) so it opens
+  like an app.
+- Update the phone number on **Google Business**, the website, and any
+  signs, menus or receipts.
+- Keep the Spectrum line for a while and change its voicemail greeting to
+  say "We have a new number: …" so regulars find you.
 
 ## Running locally
 
@@ -96,10 +157,13 @@ point the number's webhooks at it.
 
 ## Costs (approximate, US)
 
-Twilio local number about $1.15/month; incoming calls about $0.0085/min;
-transcription $0.05/min; texts about $0.008 each way plus carrier fees;
-A2P registration is a small one-time fee plus a few dollars a month.
-Vercel's free tier is plenty for a single shop.
+- Twilio local number: about $1.15/month
+- Incoming calls: about $0.0085/min; voicemail transcription: $0.05/min
+- Texts: about $0.008 each way, plus small carrier fees
+- Texting registration: a small one-time fee plus a few dollars a month
+  (Twilio shows exact amounts when you register)
+- Netlify: free plan
+- GreenGeeks: nothing extra; the `inbox.` address uses your existing domain
 
 ## Good to know
 
