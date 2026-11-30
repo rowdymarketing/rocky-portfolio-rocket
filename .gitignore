@@ -36,3 +36,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 openai-v4.29.0-beta.1.tgz
+
+# Shop inbox settings (contains the Twilio secret)
+inbox/config.php

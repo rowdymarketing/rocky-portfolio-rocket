@@ -2,7 +2,6 @@
 
 import React from "react";
 import styles from "./page.module.css";
-import AssistantGate from "./components/assistant-gate";
 
 const Home = () => {
   const categories = {
@@ -13,8 +12,7 @@ const Home = () => {
   };
 
   return (
-    <AssistantGate>
-      <main className={styles.main}>
+    <main className={styles.main}>
       <div className={styles.title}>
         Explore sample apps built with Assistants API
       </div>
@@ -26,7 +24,6 @@ const Home = () => {
         ))}
       </div>
     </main>
-    </AssistantGate>
   );
 };
 

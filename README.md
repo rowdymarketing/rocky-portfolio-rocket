@@ -1,4 +1,4 @@
-> **Shop Inbox:** this repo also contains the coffee shop voicemail + texting portal. See [SHOP_INBOX.md](SHOP_INBOX.md).
+> **Shop Inbox:** the `inbox/` folder is the coffee shop voicemail + texting inbox. Setup guide: [SHOP_INBOX.md](SHOP_INBOX.md).
 
 # OpenAI Assistants API Quickstart
 

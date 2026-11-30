@@ -1,0 +1,12 @@
+# No folder listings, and never serve the settings file or the lib folder.
+Options -Indexes
+
+<FilesMatch "^(config|config\.sample)\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

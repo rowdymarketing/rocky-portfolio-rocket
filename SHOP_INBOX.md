@@ -1,63 +1,61 @@
-# Shop Inbox — Twilio voicemail + texting
+# Shop Inbox: voicemail + texting for Coffee Ever After
 
-One phone number for the shop. Customers call or text it; staff get a text
-alert on their own phones and reply from a private web portal, so every reply
-comes from the shop number (never a personal cell).
+One phone number for the shop. Customers call or text it. Staff get a text
+alert on their own phones and reply from a private web page at
+**coffeeeverafter.com/inbox**, so every reply comes from the shop number,
+never a personal cell.
 
 ```
-Customer calls ──► Twilio number ──► (optional: ring staff phones) ──► voicemail greeting
-                                                                      │
-                                    recording + transcript ◄──────────┘
-                                                │
-                     SMS alert to staff phones ◄┘  "📞 New voicemail from (512) 555-0147 (0:38):
-                                                     "Hi, this is Maria…"  Reply: https://…/portal?c=…"
+Customer calls ──► Twilio number ──► greeting ──► voicemail (Twilio writes a transcript)
+                                                          │
+       Staff phones get: "📞 New voicemail from (512) 555-0147 (0:38):
+                          'Hi, can you reset my loyalty account?…'
+                          Reply: https://coffeeeverafter.com/inbox/?c=…"
 
-Customer texts ──► Twilio number ──► SMS alert to staff phones ──► staff open link ──► reply in portal
-                                                                                         │
-Customer ◄──────────────────────── text from the shop number ◄───────────────────────────┘
+Customer texts ──► Twilio number ──► text alert to staff ──► tap link ──► reply in the inbox
+                                                                              │
+Customer ◄──────────────────────── text from the shop number ◄────────────────┘
 ```
 
-All history (texts, calls, recordings, transcripts) is read straight from
-Twilio, so there's no database to run or back up.
+It's a plain PHP folder, like your other folders on GreenGeeks. There's no
+database: all history (texts, calls, recordings, transcripts) is read from
+Twilio.
 
-## What's included
+## What's in the folder
 
-| Piece | Where |
+| File | What it does |
 |---|---|
-| Incoming call → greeting → voicemail with transcription | `app/api/twilio/voice` |
-| Text alert to staff with the transcript | `app/api/twilio/transcription` |
-| Text alert for hang-ups with no voicemail (optional) | `app/api/twilio/call-status` |
-| Text alert for incoming customer texts (incl. photos) | `app/api/twilio/sms` |
-| Staff portal: inbox, playback, transcripts, reply, new text, quick replies | `/portal` |
+| `index.php` | The inbox page staff use (password protected) |
+| `api.php` | Loads conversations, sends texts, plays voicemails |
+| `hooks/voice.php` | Answers calls: greeting, then voicemail with transcript |
+| `hooks/transcription.php` | Texts staff the voicemail transcript |
+| `hooks/call-status.php` | Texts staff about hang-ups with no voicemail |
+| `hooks/sms.php` | Texts staff when a customer texts in (photos too) |
+| `config.sample.php` | Settings template. You copy it to `config.php` |
+| `lib/`, `assets/` | Shared code, styles and page script |
 
-Staff who reply to an alert by text get a link to the portal back, so
-customers never see a staff member's personal number.
+If a staff member replies to an alert by text, they get a link to the inbox
+back, so customers never see a personal number.
 
 ## Setup
 
-The whole setup takes about an hour of hands-on time. Most of the wait is
-Twilio approving the texting registration (step 3), so start that early.
-
-| | Where | What |
-|---|---|---|
-| Phone number | Twilio | New local number customers call and text |
-| The app | Netlify (free) | Runs the inbox and talks to Twilio |
-| Web address | GreenGeeks cPanel | `inbox.coffeeeverafter.com` points to Netlify |
-| Staff link | WordPress page | Link to the inbox next to the other employee links |
+Start steps 1–3 first: the texting registration (step 3) takes the longest.
 
 ### 1. Create a Twilio account and buy a number
 
 1. Sign up at twilio.com and upgrade out of trial (add a payment method).
-   Trial accounts can only text verified numbers.
+   Trial accounts can only text numbers you've verified.
 2. Console → **Phone Numbers → Buy a number**. Search your area code and
    pick a number with **Voice** and **SMS** checked.
 3. Note the **Account SID** and **Auth Token** from the Console home page.
 
+You can skip anything about "domain verification" or "SSO/SAML" under
+Organization settings. That's for large companies and isn't needed here.
+
 ### 2. Add a texting privacy line to the website
 
 Carriers check this during registration (step 3). Add it to any public page
-on coffeeeverafter.com, such as the WordPress page or the footer of one of
-the HTML pages:
+on coffeeeverafter.com, such as the WordPress page or one of the HTML pages:
 
 > **Text messages:** If you call or text us at (XXX) XXX-XXXX, we may reply
 > by text to answer your question. We only text customers who contact us
@@ -88,72 +86,93 @@ Console → **Messaging → Regulatory Compliance → A2P 10DLC**:
 Approval usually takes a few days to two weeks. Calls and voicemail work
 before then; texts may be blocked until it's approved.
 
-### 4. Put the app on Netlify
+### 4. Upload the folder to GreenGeeks
 
-1. Sign up at netlify.com (the free plan allows business use) and choose
-   **Add new site → Import an existing project → GitHub**, then pick this
-   repository and branch. Netlify detects Next.js automatically.
-2. Site configuration → **Environment variables**: add the "Shop inbox"
-   values from `.env.example`. Set `PUBLIC_BASE_URL` to
-   `https://inbox.coffeeeverafter.com`. To make `SESSION_SECRET`, use any
-   long random string (for example, mash 40+ random letters and numbers).
-3. Deploy. Netlify gives the site an address like
-   `something.netlify.app`; check that `/portal` loads there.
+1. Log in to GreenGeeks → **cPanel → File Manager** → open `public_html`
+   (the same place your other folders are).
+2. Click **Upload**, choose `inbox.zip`, then back in File Manager
+   right-click it → **Extract**. You should now have `public_html/inbox/`.
+   Delete `inbox.zip` afterward.
+3. Open the `inbox` folder. Right-click `config.sample.php` → **Copy**,
+   and name the copy `config.php`.
+4. Right-click `config.php` → **Edit** and fill in:
+   - `twilio_account_sid`, `twilio_auth_token` (from step 1)
+   - `twilio_phone_number`: the new number, like `+15125550100`
+   - `staff_notify_numbers`: the cell phones that should get alerts
+   - `portal_password`: the password staff will use to sign in
+   - Check `site_url` matches how your site loads (with or without `www.`)
 
-### 5. Point inbox.coffeeeverafter.com at Netlify
+   Save. `config.php` holds your Twilio secret, so don't share it or email it.
+5. In cPanel, open **Select PHP Version** (or **MultiPHP Manager**) and make
+   sure the site uses PHP 7.4 or newer (8.x is best). The `curl` extension
+   must be on; it is by default.
 
-1. In Netlify: **Domain management → Add a domain** →
-   `inbox.coffeeeverafter.com`. Netlify shows the DNS record it needs.
-2. In GreenGeeks: log in → cPanel → **Zone Editor** → coffeeeverafter.com →
-   **+ CNAME Record**. Name: `inbox`, Record: your `something.netlify.app`
-   address. Save.
-3. Back in Netlify, wait for the domain to verify (minutes to a few hours).
-   Netlify adds the HTTPS certificate automatically.
+### 5. Check it's working
 
-This only adds the `inbox.` address; the WordPress site and HTML pages are
-untouched. (If the domain's DNS isn't managed at GreenGeeks, add the same
-CNAME wherever the domain is registered.)
+- Visit **https://coffeeeverafter.com/inbox/**: you should see the
+  Coffee Ever After sign-in page. Sign in with your password.
+- Visit **https://coffeeeverafter.com/inbox/config.php**: it should say
+  **Forbidden** or show a blank page. It must never show your settings.
 
-### 6. Point the Twilio number at the app
+If the inbox shows "Setup needed", `config.php` is missing or misnamed.
 
-Console → Phone Numbers → Active numbers → your number:
+### 6. Point the Twilio number at the inbox
+
+Console → **Phone Numbers → Active numbers** → your number:
 
 | Setting | Value |
 |---|---|
-| Voice: *A call comes in* | Webhook, `https://inbox.coffeeeverafter.com/api/twilio/voice`, HTTP POST |
-| Voice: *Call status changes* | `https://inbox.coffeeeverafter.com/api/twilio/call-status` (missed-call alerts) |
-| Messaging: *A message comes in* | Webhook, `https://inbox.coffeeeverafter.com/api/twilio/sms`, HTTP POST |
+| Voice: *A call comes in* | Webhook, `https://coffeeeverafter.com/inbox/hooks/voice.php`, HTTP POST |
+| Voice: *Call status changes* | `https://coffeeeverafter.com/inbox/hooks/call-status.php` (missed-call alerts) |
+| Messaging: *A message comes in* | Webhook, `https://coffeeeverafter.com/inbox/hooks/sms.php`, HTTP POST |
+
+Use the same form of the address that works in your browser (with or
+without `www.`). Twilio checks each request against it.
 
 ### 7. Test
 
-1. Call the number from a cell, leave a voicemail. Within a minute or two
-   the staff phones get a text with the transcript and a link.
+1. Call the number from a cell and leave a voicemail. Within a minute or
+   two the staff phones get a text with the transcript and a link.
 2. Text the number from a cell. Staff get an alert.
-3. Open the link, sign in, reply. The reply arrives from the shop number.
+3. Tap the link, sign in, reply. The reply arrives from the shop number.
+
+**If nothing arrives:** Twilio Console → **Monitor → Logs → Errors** shows
+what went wrong. "11200" means Twilio couldn't reach the page: check the
+address in step 6 and that the folder is at `public_html/inbox`. If you see
+"403", the address in step 6 doesn't exactly match `site_url`, or a security
+setting at GreenGeeks blocked the request (their support can whitelist
+Twilio).
 
 ### 8. Go live
 
-- Add a link to `https://inbox.coffeeeverafter.com/portal` on the WordPress
+- Add a link to `https://coffeeeverafter.com/inbox/` on the WordPress
   employee page.
-- On each staff phone, save the shop number as a contact ("Shop Inbox") and
-  add the inbox to the home screen (Share → Add to Home Screen) so it opens
-  like an app.
+- On each staff phone, save the shop number as a contact ("Shop Inbox"),
+  open the inbox in the browser and add it to the home screen
+  (Share → Add to Home Screen) so it opens like an app. Sign-in lasts 30 days.
 - Update the phone number on **Google Business**, the website, and any
   signs, menus or receipts.
-- Keep the Spectrum line for a while and change its voicemail greeting to
-  say "We have a new number: …" so regulars find you.
+- Keep the Spectrum line for a while with a greeting that says "We have a
+  new number: …" so regulars find you.
 
-## Running locally
+## Optional settings (in config.php)
 
-```bash
-cp .env.example .env    # fill in the Shop inbox values
-npm install
-npm run dev
-```
+| Setting | What it does |
+|---|---|
+| `forward_to_numbers`, `ring_seconds` | Ring these phones first, then voicemail |
+| `greeting_audio_url` | Use a recording of your own voice (an MP3 link, e.g. uploaded to the inbox folder) |
+| `greeting_text` | The greeting read by a computer voice if no MP3 is set |
+| `auto_reply_after_voicemail` | Automatic text to callers after they leave a message |
+| `notify_missed_calls` | Alerts for hang-ups with no voicemail (on by default) |
+| `quick_replies` | The one-tap replies in the inbox |
 
-To receive real Twilio webhooks locally, expose port 3000 with a tunnel
-(e.g. `ngrok http 3000`), set `PUBLIC_BASE_URL` to the tunnel address, and
-point the number's webhooks at it.
+To change the staff password, edit `portal_password`. Everyone is signed out
+and signs in again with the new one.
+
+## Updating later
+
+Upload the changed files over the old ones in File Manager. Never overwrite
+`config.php`, which isn't included in the zip.
 
 ## Costs (approximate, US)
 
@@ -162,14 +181,13 @@ point the number's webhooks at it.
 - Texts: about $0.008 each way, plus small carrier fees
 - Texting registration: a small one-time fee plus a few dollars a month
   (Twilio shows exact amounts when you register)
-- Netlify: free plan
-- GreenGeeks: nothing extra; the `inbox.` address uses your existing domain
+- GreenGeeks: nothing extra
 
 ## Good to know
 
-- Twilio only transcribes voicemails up to 2 minutes and in English.
-- "Read/unread" dots are remembered per device/browser.
-- Customers who text STOP are opted out automatically by Twilio; the portal
-  shows a clear error if you try to text them.
+- Twilio only transcribes voicemails up to 2 minutes, in English.
+- Read/unread dots are remembered per device.
+- Customers who text STOP are opted out automatically by Twilio; the inbox
+  shows a clear message if you try to text them.
 - Calling customers back still happens from a phone. A later addition could
   be calling out through Twilio so callbacks also show the shop number.
