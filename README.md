@@ -1,3 +1,5 @@
+> **Shop Inbox:** this repo also contains the coffee shop voicemail + texting portal. See [SHOP_INBOX.md](SHOP_INBOX.md).
+
 # OpenAI Assistants API Quickstart
 
 A quick-start template using the OpenAI [Assistants API](https://platform.openai.com/docs/assistants/overview) with [Next.js](https://nextjs.org/docs).
