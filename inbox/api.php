@@ -17,6 +17,9 @@ if ($method === 'POST') {
 
 if ($action === 'login' && $method === 'POST') {
     $expected = (string) cfg('portal_password', '');
+    if ($expected === '' || $expected === 'choose-a-strong-password' || strlen($expected) < 8) {
+        json_out(['error' => 'Set portal_password in config.php first (at least 8 characters).'], 400);
+    }
     $given = isset($input['password']) ? (string) $input['password'] : '';
     if ($expected === '' || !hash_equals(hash('sha256', $expected), hash('sha256', $given))) {
         sleep(1); // slow down guessing
