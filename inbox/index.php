@@ -64,14 +64,15 @@ $boot = [
           <button class="back" id="back" aria-label="Back">‹</button>
           <div id="threadInfo">
             <div class="thread-title" id="threadTitle"></div>
-            <div class="subtle">Texts go out from <?= x(pretty_phone(cfg('twilio_phone_number'))) ?></div>
+            <div class="subtle" id="consentStatus"></div>
           </div>
           <input class="input" id="newNumber" placeholder="Customer's phone number" inputmode="tel" hidden>
         </header>
         <div class="messages" id="messages"></div>
         <footer class="composer">
           <div class="consent-warning" id="consentWarning" hidden>
-            This customer hasn't agreed to texts. Only text them if they said yes in person, or after they text us first.
+            <span>This customer hasn't agreed to texts yet. If they told you in person it's OK to text them, record it here.</span>
+            <button class="primary small" id="markConsent">They agreed in person</button>
           </div>
           <div class="quick" id="quick"></div>
           <div class="error" id="sendError" hidden></div>

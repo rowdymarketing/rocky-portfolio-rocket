@@ -1,5 +1,6 @@
 <?php
-// Remembers which callers pressed 1 to agree to text replies. Stored in
+// Remembers which customers agreed to text replies: by pressing 1 on a call,
+// or in person (recorded by staff in the inbox). Stored in
 // data/consent.json (blocked from the web by data/.htaccess). Twilio keeps
 // track of STOP on its own, so this only records the "yes".
 
@@ -27,7 +28,7 @@ function consent_read()
 
 /** Record whether the caller on this call pressed 1. A later call where they
  * don't press 1 never removes an earlier "yes". */
-function consent_record($phone, $callSid, $agreed)
+function consent_record($phone, $callSid, $agreed, $method = 'pressed 1 on a call')
 {
     $file = consent_file();
     $fp = @fopen($file, 'c+');
@@ -42,9 +43,11 @@ function consent_record($phone, $callSid, $agreed)
     }
     $data += ['numbers' => [], 'calls' => []];
 
-    $data['calls'][$callSid] = (bool) $agreed;
-    if ($agreed && $phone) {
-        $data['numbers'][$phone] = ['agreed_at' => gmdate('c'), 'call_sid' => $callSid, 'method' => 'pressed 1 on call'];
+    if ($callSid !== '') {
+        $data['calls'][$callSid] = (bool) $agreed;
+    }
+    if ($agreed && $phone && !isset($data['numbers'][$phone])) {
+        $data['numbers'][$phone] = ['agreed_at' => gmdate('c'), 'call_sid' => $callSid, 'method' => $method];
     }
 
     ftruncate($fp, 0);

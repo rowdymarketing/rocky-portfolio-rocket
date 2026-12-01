@@ -103,7 +103,7 @@
     search: "",
     seen: loadSeen(),   // customer -> ISO time last read (this device)
     loaded: false,
-    consented: {},      // numbers that pressed 1 on a call
+    consented: {},      // number -> {agreed_at, method}: pressed 1, or in person
     threadKey: "",      // what's currently drawn in the thread, to avoid redraws
   };
 
@@ -130,10 +130,32 @@
     return false;
   }
 
-  // OK to text: they texted us first, or pressed 1 on a call.
-  function mayText(customer, conv) {
-    if (state.consented[customer]) return true;
-    return !!conv && conv.items.some(function (i) { return i.kind === "sms" && i.direction === "in"; });
+  function convFor(customer) {
+    var found = null;
+    conversations().forEach(function (c) { if (c.customer === customer) found = c; });
+    return found;
+  }
+
+  // How a customer agreed to texts: pressed 1 on a call, agreed in person
+  // (recorded by staff), or texted us first. null = not agreed.
+  function consentFor(customer) {
+    var c = state.consented[customer];
+    if (c) {
+      var d = new Date(c.agreed_at).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+      return (c.method || "agreed") + ", " + d;
+    }
+    var conv = convFor(customer);
+    if (conv && conv.items.some(function (i) { return i.kind === "sms" && i.direction === "in"; })) return "texted us first";
+    return null;
+  }
+  function mayText(customer) { return !!consentFor(customer); }
+
+  function recordConsent(phone) {
+    return post("consent", { phone: phone }).then(function (r) {
+      if (!r.ok) throw new Error(r.body.error || "Couldn't save consent");
+      state.consented[phone] = r.body.consent;
+      render();
+    });
   }
 
   // ------------------------------------------------------------ Rendering
@@ -220,8 +242,13 @@
 
     $("threadInfo").hidden = state.composingNew;
     $("newNumber").hidden = !state.composingNew;
-    if (!state.composingNew) $("threadTitle").textContent = prettyPhone(state.selected);
-    $("consentWarning").hidden = state.composingNew || mayText(state.selected, current);
+    if (!state.composingNew) {
+      $("threadTitle").textContent = prettyPhone(state.selected);
+      var how = consentFor(state.selected);
+      $("consentStatus").textContent = how ? "✅ OK to text: " + how : "Hasn't agreed to texts yet";
+    }
+    var target = state.composingNew ? toE164($("newNumber").value) : state.selected;
+    $("consentWarning").hidden = !target || mayText(target);
 
     // Only redraw when something changed, so playing audio isn't interrupted.
     var key = state.selected + "|" + (current ? current.items.map(function (i) {
@@ -247,7 +274,8 @@
         return res.json().then(function (body) {
           if (!res.ok) throw new Error(body.error || "Couldn't load messages");
           merge(body.items);
-          (body.consented || []).forEach(function (n) { state.consented[n] = true; });
+          var c = body.consented || {};
+          Object.keys(c).forEach(function (n) { state.consented[n] = c[n]; });
           state.loaded = true;
           $("loadError").hidden = true;
           render();
@@ -266,12 +294,6 @@
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (body) { if (body) { merge(body.items); render(); } })
       .catch(function () {});
-  }
-
-  function currentConversation() {
-    var found = null;
-    conversations().forEach(function (c) { if (c.customer === state.selected) found = c; });
-    return found;
   }
 
   function setUrl(customer) {
@@ -312,8 +334,16 @@
       $("sendError").hidden = false;
       return;
     }
-    if (!state.composingNew && !mayText(to, currentConversation()) &&
-        !window.confirm("This customer hasn't agreed to texts. Only send if they told you in person that texting them is OK. Send anyway?")) {
+    if (!mayText(to)) {
+      if (!window.confirm("This customer hasn't agreed to texts.\n\nDid they tell you in person that it's OK to text them? Click OK to record their consent and send.")) {
+        return;
+      }
+      $("send").disabled = true;
+      recordConsent(to).then(function () { send(); }, function (e) {
+        $("sendError").textContent = e.message;
+        $("sendError").hidden = false;
+        updateComposer();
+      });
       return;
     }
     $("send").disabled = true;
@@ -359,6 +389,16 @@
     post("logout").then(function () { window.location.reload(); });
   });
   $("draft").addEventListener("input", updateComposer);
+  $("newNumber").addEventListener("input", render);
+  $("markConsent").addEventListener("click", function () {
+    var phone = state.composingNew ? toE164($("newNumber").value) : state.selected;
+    if (!phone) return;
+    if (!window.confirm("Record that " + prettyPhone(phone) + " told you in person it's OK to text them?")) return;
+    recordConsent(phone).catch(function (e) {
+      $("sendError").textContent = e.message;
+      $("sendError").hidden = false;
+    });
+  });
   $("draft").addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
   });

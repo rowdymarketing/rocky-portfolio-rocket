@@ -42,7 +42,17 @@ if (!is_signed_in()) {
 try {
     if ($action === 'inbox' && $method === 'GET') {
         $customer = isset($_GET['customer']) ? e164($_GET['customer']) : null;
-        json_out(['items' => load_inbox($customer), 'consented' => array_keys(consent_read()['numbers'])]);
+        json_out(['items' => load_inbox($customer), 'consented' => (object) consent_read()['numbers']]);
+    }
+
+    if ($action === 'consent' && $method === 'POST') {
+        // Staff record that a customer agreed in person to receive texts.
+        $phone = e164(isset($input['phone']) ? $input['phone'] : '');
+        if (!$phone) {
+            json_out(['error' => "That phone number doesn't look right."], 400);
+        }
+        consent_record($phone, '', true, 'in person');
+        json_out(['ok' => true, 'consent' => consent_read()['numbers'][$phone]]);
     }
 
     if ($action === 'send' && $method === 'POST') {

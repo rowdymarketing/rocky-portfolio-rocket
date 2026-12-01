@@ -220,6 +220,11 @@ button { font: inherit; cursor: pointer; }
 .consent.ok { color: #2e7d32; }
 .consent.no { color: var(--danger); }
 .consent-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
   padding: 8px 12px;
   border-radius: 10px;
   background: var(--danger-soft);

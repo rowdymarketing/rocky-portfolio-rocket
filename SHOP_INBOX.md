@@ -72,7 +72,9 @@ greeting explains this (plus rates, HELP/STOP, and where the terms are) and
 asks callers to **press 1** to leave a message and agree to text replies.
 Callers who don't press 1 are asked once more; if they still don't, no message
 is taken and they're invited to text the shop instead. People who text the
-number first have already agreed. Who pressed 1 is saved in
+number first have already agreed. If a customer tells staff in person that it's OK to
+text them, tap **They agreed in person** in the inbox (or confirm when
+sending); the inbox saves the date and method. Who pressed 1 is saved in
 `inbox/data/consent.json` (blocked from the web).
 
 ### 3. Register for business texting (A2P 10DLC)
