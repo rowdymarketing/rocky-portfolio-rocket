@@ -103,6 +103,7 @@
     search: "",
     seen: loadSeen(),   // customer -> ISO time last read (this device)
     loaded: false,
+    consented: {},      // numbers that pressed 1 on a call
     threadKey: "",      // what's currently drawn in the thread, to avoid redraws
   };
 
@@ -127,6 +128,12 @@
       if (conv.items[i].direction === "in") return conv.items[i].at > (state.seen[conv.customer] || "");
     }
     return false;
+  }
+
+  // OK to text: they texted us first, or pressed 1 on a call.
+  function mayText(customer, conv) {
+    if (state.consented[customer]) return true;
+    return !!conv && conv.items.some(function (i) { return i.kind === "sms" && i.direction === "in"; });
   }
 
   // ------------------------------------------------------------ Rendering
@@ -184,6 +191,8 @@
         '<div class="vm-label">🎙 Voicemail · ' + duration(i.duration) + "</div>" +
         '<audio controls preload="none" src="' + API + "?action=recording&sid=" + esc(i.recordingSid) + '"></audio>' +
         '<div class="transcript">' + transcript + "</div>" +
+        (i.textConsent === true ? '<div class="consent ok">✅ Pressed 1: OK to text back</div>'
+          : i.textConsent === false ? '<div class="consent no">☎️ Didn\'t agree to texts. Call back.</div>' : "") +
         '<div class="meta">' + esc(when(i.at, true)) + "</div></div>";
     }
     var media = (i.media || []).map(function (m) {
@@ -212,6 +221,7 @@
     $("threadInfo").hidden = state.composingNew;
     $("newNumber").hidden = !state.composingNew;
     if (!state.composingNew) $("threadTitle").textContent = prettyPhone(state.selected);
+    $("consentWarning").hidden = state.composingNew || mayText(state.selected, current);
 
     // Only redraw when something changed, so playing audio isn't interrupted.
     var key = state.selected + "|" + (current ? current.items.map(function (i) {
@@ -237,6 +247,7 @@
         return res.json().then(function (body) {
           if (!res.ok) throw new Error(body.error || "Couldn't load messages");
           merge(body.items);
+          (body.consented || []).forEach(function (n) { state.consented[n] = true; });
           state.loaded = true;
           $("loadError").hidden = true;
           render();
@@ -255,6 +266,12 @@
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (body) { if (body) { merge(body.items); render(); } })
       .catch(function () {});
+  }
+
+  function currentConversation() {
+    var found = null;
+    conversations().forEach(function (c) { if (c.customer === state.selected) found = c; });
+    return found;
   }
 
   function setUrl(customer) {
@@ -293,6 +310,10 @@
     if (!to) {
       $("sendError").textContent = "Enter a valid phone number, like (555) 123-4567.";
       $("sendError").hidden = false;
+      return;
+    }
+    if (!state.composingNew && !mayText(to, currentConversation()) &&
+        !window.confirm("This caller didn't agree to texts. Only send if they said it's OK when you called them back. Send anyway?")) {
       return;
     }
     $("send").disabled = true;

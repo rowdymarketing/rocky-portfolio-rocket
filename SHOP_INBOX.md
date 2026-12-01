@@ -52,15 +52,27 @@ Start steps 1–3 first: the texting registration (step 3) takes the longest.
 You can skip anything about "domain verification" or "SSO/SAML" under
 Organization settings. That's for large companies and isn't needed here.
 
-### 2. Add a texting privacy line to the website
+### 2. Upload the texting pages to the website
 
-Carriers check this during registration (step 3). Add it to any public page
-on coffeeeverafter.com, such as the WordPress page or one of the HTML pages:
+Carriers check these during registration (step 3). Upload the three files in
+the `website/` folder to `public_html` (next to the `inbox` folder, not
+inside it), then make sure each one opens:
 
-> **Text messages:** If you call or text us at (XXX) XXX-XXXX, we may reply
-> by text to answer your question. We only text customers who contact us
-> first, we never send marketing texts, and we don't share your number.
-> Message and data rates may apply. Reply STOP to opt out or HELP for help.
+- https://coffeeeverafter.com/text-us.html shows the number and exactly what
+  callers hear (reviewers use this as proof of how customers opt in)
+- https://coffeeeverafter.com/sms-terms.html
+- https://coffeeeverafter.com/sms-privacy.html
+
+Link them from the WordPress homepage or footer too.
+
+### How callers agree to texts
+
+The voicemail greeting explains texting (rates, HELP/STOP, where the terms
+are) and asks callers to **press 1** to agree to text replies. Callers who
+press 1 are marked "OK to text" in the alert and the inbox. Callers who don't
+are marked "call back", and the inbox asks for confirmation before texting
+them. People who text the number first have already agreed. Who pressed 1 is
+saved in `inbox/data/consent.json` (blocked from the web).
 
 ### 3. Register for business texting (A2P 10DLC)
 

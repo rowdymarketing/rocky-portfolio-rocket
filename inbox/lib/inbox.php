@@ -37,6 +37,7 @@ function message_item($m, $direction)
 
 function load_inbox($customer = null)
 {
+    $consent = consent_read();
     $shop = cfg('twilio_phone_number');
     $size = $customer ? 500 : 300;
     $items = [];
@@ -106,6 +107,7 @@ function load_inbox($customer = null)
                     'at'               => iso($c['date_created']),
                     'recordingSid'     => $rec['sid'],
                     'duration'         => (int) $rec['duration'],
+                    'textConsent'      => isset($consent['calls'][$c['sid']]) ? $consent['calls'][$c['sid']] : null,
                 ];
             } elseif (!isset($answered[$c['sid']])) {
                 $items[] = [

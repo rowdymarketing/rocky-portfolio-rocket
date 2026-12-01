@@ -216,6 +216,18 @@ button { font: inherit; cursor: pointer; }
 .vm-label { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
 .bubble audio { width: 100%; height: 36px; }
 .transcript { margin-top: 8px; font-style: italic; white-space: pre-wrap; }
+.consent { margin-top: 8px; font-size: 13px; font-weight: 600; }
+.consent.ok { color: #2e7d32; }
+.consent.no { color: var(--danger); }
+.consent-warning {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+}
+@media (prefers-color-scheme: dark) { .consent.ok { color: #81c784; } }
+
 .photo { display: block; max-width: 100%; max-height: 280px; border-radius: 10px; margin-bottom: 6px; }
 .bubble a { color: inherit; }
 

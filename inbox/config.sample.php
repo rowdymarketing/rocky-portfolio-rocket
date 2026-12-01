@@ -34,12 +34,13 @@ return [
     'forward_to_numbers' => [],
     'ring_seconds'       => 15,
 
-    // Voicemail greeting: link to an MP3 of your own voice, or leave empty to
-    // have this text read by a computer voice.
+    // Voicemail greeting. By default a computer voice explains texting and asks
+    // callers to press 1 to agree to text replies (carriers require this).
+    // To change the wording, set consent_greeting_text, and keep the parts
+    // about texting, rates, HELP/STOP, the website, and "press 1".
+    'consent_greeting_text' => '',
+    // Or a link to an MP3 of your own voice saying the same things.
     'greeting_audio_url' => '',
-    // Doubles as the texting consent disclosure carriers look for, so keep the
-    // parts about texting, rates, HELP/STOP and the website if you change it.
-    'greeting_text'      => "Thanks for calling Coffee Ever After. We can't pick up right now. Please leave your name and a short message after the beep, and we'll reply by text message to this number, only about your question. Message and data rates may apply. You can reply HELP for help or STOP to opt out at any time. Our texting terms and privacy policy are on our website, coffee ever after dot com. If you'd rather we call you back, just say so in your message.",
 
     // Keep at 120 or less: Twilio only transcribes voicemails up to 2 minutes.
     'voicemail_max_seconds' => 120,

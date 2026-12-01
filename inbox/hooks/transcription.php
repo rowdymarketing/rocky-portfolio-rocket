@@ -21,6 +21,11 @@ $text = (isset($params['TranscriptionStatus']) && $params['TranscriptionStatus']
     ? '"' . mb_substr(trim($params['TranscriptionText']), 0, 900) . '"'
     : '(No transcript available. Listen in the inbox.)';
 
-notify_staff("📞 New voicemail from " . pretty_phone($from) . "$duration:\n$text\n\nReply: " . portal_link($from));
+$agreed = isset($_GET['consent']) && $_GET['consent'] === '1';
+$next = $agreed
+    ? "✅ OK to text back: " . portal_link($from)
+    : "☎️ Didn't agree to texts. Please call back: " . pretty_phone($from);
+
+notify_staff("📞 New voicemail from " . pretty_phone($from) . "$duration:\n$text\n\n$next");
 
 http_response_code(204);

@@ -70,6 +70,9 @@ $boot = [
         </header>
         <div class="messages" id="messages"></div>
         <footer class="composer">
+          <div class="consent-warning" id="consentWarning" hidden>
+            ☎️ This caller didn't press 1 to agree to text replies. Please call them back instead.
+          </div>
           <div class="quick" id="quick"></div>
           <div class="error" id="sendError" hidden></div>
           <div class="compose-row">

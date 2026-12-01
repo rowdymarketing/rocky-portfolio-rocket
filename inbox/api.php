@@ -2,6 +2,7 @@
 // JSON endpoints used by the inbox page.
 require __DIR__ . '/lib/core.php';
 require __DIR__ . '/lib/inbox.php';
+require __DIR__ . '/lib/consent.php';
 
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 $method = $_SERVER['REQUEST_METHOD'];
@@ -41,7 +42,7 @@ if (!is_signed_in()) {
 try {
     if ($action === 'inbox' && $method === 'GET') {
         $customer = isset($_GET['customer']) ? e164($_GET['customer']) : null;
-        json_out(['items' => load_inbox($customer)]);
+        json_out(['items' => load_inbox($customer), 'consented' => array_keys(consent_read()['numbers'])]);
     }
 
     if ($action === 'send' && $method === 'POST') {
