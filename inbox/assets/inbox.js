@@ -192,7 +192,7 @@
         '<audio controls preload="none" src="' + API + "?action=recording&sid=" + esc(i.recordingSid) + '"></audio>' +
         '<div class="transcript">' + transcript + "</div>" +
         (i.textConsent === true ? '<div class="consent ok">✅ Pressed 1: OK to text back</div>'
-          : i.textConsent === false ? '<div class="consent no">☎️ Didn\'t agree to texts. Call back.</div>' : "") +
+          : i.textConsent === false ? '<div class="consent no">Didn\'t agree to texts</div>' : "") +
         '<div class="meta">' + esc(when(i.at, true)) + "</div></div>";
     }
     var media = (i.media || []).map(function (m) {
@@ -313,7 +313,7 @@
       return;
     }
     if (!state.composingNew && !mayText(to, currentConversation()) &&
-        !window.confirm("This caller didn't agree to texts. Only send if they said it's OK when you called them back. Send anyway?")) {
+        !window.confirm("This customer hasn't agreed to texts. Only send if they told you in person that texting them is OK. Send anyway?")) {
       return;
     }
     $("send").disabled = true;

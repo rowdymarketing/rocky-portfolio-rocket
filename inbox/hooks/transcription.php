@@ -24,7 +24,7 @@ $text = (isset($params['TranscriptionStatus']) && $params['TranscriptionStatus']
 $agreed = isset($_GET['consent']) && $_GET['consent'] === '1';
 $next = $agreed
     ? "✅ OK to text back: " . portal_link($from)
-    : "☎️ Didn't agree to texts. Please call back: " . pretty_phone($from);
+    : "⚠️ Didn't agree to texts, so we can't reply by text.";
 
 notify_staff("📞 New voicemail from " . pretty_phone($from) . "$duration:\n$text\n\n$next");
 

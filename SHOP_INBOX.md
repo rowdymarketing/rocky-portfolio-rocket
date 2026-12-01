@@ -67,12 +67,13 @@ Link them from the WordPress homepage or footer too.
 
 ### How callers agree to texts
 
-The voicemail greeting explains texting (rates, HELP/STOP, where the terms
-are) and asks callers to **press 1** to agree to text replies. Callers who
-press 1 are marked "OK to text" in the alert and the inbox. Callers who don't
-are marked "call back", and the inbox asks for confirmation before texting
-them. People who text the number first have already agreed. Who pressed 1 is
-saved in `inbox/data/consent.json` (blocked from the web).
+The shop replies by text only and never calls customers back. The voicemail
+greeting explains this (plus rates, HELP/STOP, and where the terms are) and
+asks callers to **press 1** to leave a message and agree to text replies.
+Callers who don't press 1 are asked once more; if they still don't, no message
+is taken and they're invited to text the shop instead. People who text the
+number first have already agreed. Who pressed 1 is saved in
+`inbox/data/consent.json` (blocked from the web).
 
 ### 3. Register for business texting (A2P 10DLC)
 

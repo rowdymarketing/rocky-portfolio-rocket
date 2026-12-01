@@ -34,10 +34,12 @@ return [
     'forward_to_numbers' => [],
     'ring_seconds'       => 15,
 
-    // Voicemail greeting. By default a computer voice explains texting and asks
-    // callers to press 1 to agree to text replies (carriers require this).
-    // To change the wording, set consent_greeting_text, and keep the parts
-    // about texting, rates, HELP/STOP, the website, and "press 1".
+    // Voicemail greeting. By default a computer voice explains that we reply
+    // by text only and asks callers to press 1 to leave a message and agree to
+    // text replies (carriers require this). Callers who don't press 1 are asked
+    // once more, then invited to text us instead. To change the wording, set
+    // consent_greeting_text (in double quotes), and keep the parts about
+    // texting, rates, HELP/STOP, the website, and "press 1".
     'consent_greeting_text' => '',
     // Or a link to an MP3 of your own voice saying the same things.
     'greeting_audio_url' => '',

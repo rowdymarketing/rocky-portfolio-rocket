@@ -71,7 +71,7 @@ $boot = [
         <div class="messages" id="messages"></div>
         <footer class="composer">
           <div class="consent-warning" id="consentWarning" hidden>
-            ☎️ This caller didn't press 1 to agree to text replies. Please call them back instead.
+            This customer hasn't agreed to texts. Only text them if they said yes in person, or after they text us first.
           </div>
           <div class="quick" id="quick"></div>
           <div class="error" id="sendError" hidden></div>
