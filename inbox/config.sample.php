@@ -37,7 +37,9 @@ return [
     // Voicemail greeting: link to an MP3 of your own voice, or leave empty to
     // have this text read by a computer voice.
     'greeting_audio_url' => '',
-    'greeting_text'      => "Thanks for calling Coffee Ever After. We can't pick up right now. Please leave your name, number, and a short message after the beep, and we'll text you back as soon as we can.",
+    // Doubles as the texting consent disclosure carriers look for, so keep the
+    // parts about texting, rates, HELP/STOP and the website if you change it.
+    'greeting_text'      => "Thanks for calling Coffee Ever After. We can't pick up right now. Please leave your name and a short message after the beep, and we'll reply by text message to this number, only about your question. Message and data rates may apply. You can reply HELP for help or STOP to opt out at any time. Our texting terms and privacy policy are on our website, coffee ever after dot com. If you'd rather we call you back, just say so in your message.",
 
     // Keep at 120 or less: Twilio only transcribes voicemails up to 2 minutes.
     'voicemail_max_seconds' => 120,
@@ -50,8 +52,9 @@ return [
 
     // One-tap replies shown in the inbox.
     'quick_replies' => [
+        // First text to a new caller: confirms who we are and how to opt out.
+        "Hi, this is Coffee Ever After replying to your message! \n\nMsg & data rates may apply. Reply HELP for help, STOP to opt out.",
         'Your loyalty account has been reset. You can sign in again now!',
         'Your order is ready for pickup! ☕',
-        'Sorry we missed your call! How can we help?',
     ],
 ];
