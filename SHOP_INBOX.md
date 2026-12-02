@@ -67,12 +67,15 @@ Link them from the WordPress homepage or footer too.
 
 ### How callers agree to texts, and calling customers back
 
-The shop prefers texting. The voicemail greeting asks callers to **press 1**
-if it's OK to reply by text (and covers rates, HELP/STOP, and where the terms
-are). Everyone can leave a message either way. Alerts and the inbox show
-"✅ Pressed 1, OK to text" or "☎️ Didn't press 1, call them back". People who
-text the number first have already agreed. If a customer tells staff in
-person that it's OK to text them, tap **They agreed in person** in the inbox.
+The shop prefers texting. The voicemail greeting asks callers to **press 1 or
+say "yes"** if it's OK to reply by text (and covers rates, HELP/STOP, and where
+the terms are). Everyone can leave a message either way, and callers who didn't
+agree are told they can ask for a text back in their message. Alerts and the
+inbox show "✅ Agreed to texts on the call", "💬 Sounds like they asked for a
+text back" (listen to confirm, then tap **They said yes**), or "☎️ Didn't agree
+to texts, call them back". People who text the number first have already
+agreed. If a customer says yes on a call back or in person, tap **They said
+yes** in the inbox.
 Consent is saved in `inbox/data/consent.json` (blocked from the web).
 
 To call a customer, tap **📞 Call** in their conversation. Twilio rings the

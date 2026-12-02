@@ -219,8 +219,9 @@
         '<div class="vm-label">🎙 Voicemail · ' + duration(i.duration) + "</div>" +
         '<audio controls preload="none" src="' + API + "?action=recording&sid=" + esc(i.recordingSid) + '"></audio>' +
         '<div class="transcript">' + transcript + "</div>" +
-        (i.textConsent === true ? '<div class="consent ok">✅ Pressed 1: OK to text back</div>'
-          : i.textConsent === false ? '<div class="consent no">Didn\'t agree to texts</div>' : "") +
+        (i.textConsent === true ? '<div class="consent ok">✅ Agreed to texts on the call</div>'
+          : i.askedForText && !mayText(i.customer) ? '<div class="consent maybe">💬 Sounds like they asked for a text back. Listen to make sure, then tap "They said yes".</div>'
+          : i.textConsent === false && !mayText(i.customer) ? '<div class="consent no">Didn\'t agree to texts on the call</div>' : "") +
         '<div class="meta">' + esc(when(i.at, true)) + "</div></div>";
     }
     var media = (i.media || []).map(function (m) {

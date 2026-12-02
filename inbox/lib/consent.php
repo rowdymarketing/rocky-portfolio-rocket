@@ -69,3 +69,30 @@ function consent_for_call($callSid)
     $data = consent_read();
     return isset($data['calls'][$callSid]) ? $data['calls'][$callSid] : null;
 }
+
+/** True if a short spoken answer to the greeting means "yes, text me". */
+function speech_said_yes($speech)
+{
+    $s = trim(preg_replace('/[^a-z\' ]+/', ' ', strtolower((string) $speech)));
+    if ($s === '' || str_word_count($s) > 6 || preg_match("/\b(no|nope|not|don't|dont)\b/", $s)) {
+        return false;
+    }
+    return (bool) preg_match("/\b(yes|yeah|yep|yup|sure|ok|okay|text me|texting is fine|that's fine|go ahead)\b/", $s);
+}
+
+/**
+ * True if a voicemail transcript looks like the caller asked for a text reply
+ * ("text me back", "you can text me"...). Staff confirm by listening, since
+ * transcripts can be wrong, then tap "They said yes".
+ */
+function transcript_asks_for_text($text)
+{
+    $t = ' ' . strtolower((string) $text) . ' ';
+    if (preg_match("/\b(don't|dont|do not|please don't|can't|cannot|can not|no)\s+(text|texts|texting)\b/", $t)) {
+        return false;
+    }
+    return (bool) preg_match('/\btext me\b|\btext (me )?back\b|\b(send|shoot|drop|give) me a text\b'
+        . '|\b(you can|you could|feel free to|just|please|ok to|okay to|fine to|better to|easier to) text\b'
+        . '|\btext(ing)? (is|would be|works) (fine|ok|okay|good|great|better|best|easier)\b'
+        . '|\b(reply|respond|answer|contact|reach|get back to) (me |us )?(by|via|over|through|with a) text\b|\btext message me\b/', $t);
+}

@@ -36,9 +36,10 @@ return [
 
     // Voicemail greeting. Leave these '' to use the built-in wording, which
     // uses shop_name and covers what carriers require: callers press 1 if it's
-    // OK to reply by text (rates, HELP/STOP, where the terms are), and everyone
-    // can leave a message either way. If you write your own greeting, use
-    // double quotes and keep the texting parts and "press 1".
+    // OK to reply by text, or say "yes" (rates, HELP/STOP, where the terms
+    // are), and everyone can leave a message either way. If you write your own
+    // greeting, use double quotes and keep the texting parts and "press 1, or
+    // say yes".
     'voicemail_greeting_text' => '',
     // How the website is read aloud in the greeting.
     'website_spoken' => 'coffee ever after dot com',

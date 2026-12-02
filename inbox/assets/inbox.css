@@ -235,6 +235,7 @@ button { font: inherit; cursor: pointer; }
 .consent { margin-top: 8px; font-size: 13px; font-weight: 600; }
 .consent.ok { color: #2e7d32; }
 .consent.no { color: var(--danger); }
+.consent.maybe { color: var(--accent); }
 .consent-warning {
   display: flex;
   align-items: center;

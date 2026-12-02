@@ -2,6 +2,7 @@
 // Twilio posts the voicemail transcript here, usually a minute or two after
 // the call. This is what texts staff about a new voicemail.
 require __DIR__ . '/../lib/core.php';
+require __DIR__ . '/../lib/consent.php';
 
 $params = read_twilio_webhook();
 $from = isset($params['From']) ? $params['From'] : '';
@@ -22,9 +23,14 @@ $text = (isset($params['TranscriptionStatus']) && $params['TranscriptionStatus']
     : '(No transcript available. Listen in the inbox.)';
 
 $agreed = isset($_GET['consent']) && $_GET['consent'] === '1';
-$next = $agreed
-    ? "✅ Pressed 1, OK to text back: " . portal_link($from)
-    : "☎️ Didn't press 1 for texts. Call them back from the inbox: " . portal_link($from);
+$asked = !$agreed && transcript_asks_for_text(isset($params['TranscriptionText']) ? $params['TranscriptionText'] : '');
+if ($agreed) {
+    $next = "✅ Agreed to texts on the call, OK to text back: " . portal_link($from);
+} elseif ($asked) {
+    $next = "💬 Sounds like they asked for a text back in the message. Listen to make sure, then tap \"They said yes\": " . portal_link($from);
+} else {
+    $next = "☎️ Didn't agree to texts. Call them back from the inbox: " . portal_link($from);
+}
 
 notify_staff("📞 New voicemail from " . pretty_phone($from) . "$duration:\n$text\n\n$next");
 

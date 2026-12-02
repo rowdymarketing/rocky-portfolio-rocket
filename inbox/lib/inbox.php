@@ -108,6 +108,8 @@ function load_inbox($customer = null)
                     'recordingSid'     => $rec['sid'],
                     'duration'         => (int) $rec['duration'],
                     'textConsent'      => isset($consent['calls'][$c['sid']]) ? $consent['calls'][$c['sid']] : null,
+                    'askedForText'     => $t && function_exists('transcript_asks_for_text')
+                        && transcript_asks_for_text($t['transcription_text']),
                 ];
             } elseif (!isset($answered[$c['sid']])) {
                 $items[] = [
