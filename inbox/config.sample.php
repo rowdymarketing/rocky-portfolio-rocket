@@ -34,23 +34,24 @@ return [
     'forward_to_numbers' => [],
     'ring_seconds'       => 15,
 
-    // Voicemail greeting. By default a computer voice explains that we reply
-    // by text only and asks callers to press 1 to leave a message and agree to
-    // text replies (carriers require this). Callers who don't press 1 are asked
-    // once more, then invited to text us instead. To change the wording, set
-    // consent_greeting_text (in double quotes), and keep the parts about
-    // texting, rates, HELP/STOP, the website, and "press 1".
-    'consent_greeting_text' => '',
-
-    // What callers hear next (leave '' to use the built-in wording):
-    // after pressing 1 (keep "you've agreed to receive text replies"),
+    // Voicemail greeting. Leave these '' to use the built-in wording, which
+    // uses shop_name and covers what carriers require: callers press 1 if it's
+    // OK to reply by text (rates, HELP/STOP, where the terms are), and everyone
+    // can leave a message either way. If you write your own greeting, use
+    // double quotes and keep the texting parts and "press 1".
+    'voicemail_greeting_text' => '',
+    // How the website is read aloud in the greeting.
+    'website_spoken' => 'coffee ever after dot com',
+    // What callers hear after pressing 1 (keep "you've agreed to receive text
+    // replies"), and what they hear if they don't press 1.
     'consent_confirmed_text' => '',
-    // if they didn't press 1 the first time (asked once more),
-    'consent_reprompt_text' => '',
-    // and if they still didn't press 1 (no message is taken).
-    'consent_declined_text' => '',
-    // Or a link to an MP3 of your own voice saying the same things.
+    'no_press_text' => '',
+    // Or a link to an MP3 of your own voice saying the greeting.
     'greeting_audio_url' => '',
+
+    // Phones the inbox's Call button can ring. Leave empty to use the
+    // staff_notify_numbers above.
+    'call_from_numbers' => [],
 
     // Keep at 120 or less: Twilio only transcribes voicemails up to 2 minutes.
     'voicemail_max_seconds' => 120,

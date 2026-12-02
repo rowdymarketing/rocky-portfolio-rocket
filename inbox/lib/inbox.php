@@ -122,6 +122,28 @@ function load_inbox($customer = null)
         }
     }
 
+    // Calls staff made from the inbox's Call button (the leg to the customer).
+    $outFilter = ['From' => $shop, 'PageSize' => 200];
+    if ($customer) {
+        $outFilter['To'] = $customer;
+    }
+    foreach (twilio_api('GET', '/Calls.json', $outFilter)['calls'] as $c) {
+        if ($c['direction'] !== 'outbound-dial' || is_staff($c['to'])
+            || in_array($c['status'], ['queued', 'ringing', 'in-progress'], true)) {
+            continue;
+        }
+        $items[] = [
+            'id'        => $c['sid'],
+            'kind'      => 'call',
+            'direction' => 'out',
+            'customer'  => $c['to'],
+            'body'      => '',
+            'at'        => iso($c['date_created']),
+            'status'    => $c['status'],
+            'duration'  => (int) $c['duration'],
+        ];
+    }
+
     usort($items, function ($a, $b) {
         return strcmp($a['at'], $b['at']);
     });

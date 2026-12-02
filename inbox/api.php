@@ -55,6 +55,30 @@ try {
         json_out(['ok' => true, 'consent' => consent_read()['numbers'][$phone]]);
     }
 
+    if ($action === 'call' && $method === 'POST') {
+        // Ring the staff member's cell; bridge.php connects the customer once
+        // they answer. The customer sees the shop number.
+        $to = e164(isset($input['to']) ? $input['to'] : '');
+        $staff = isset($input['staff']) ? (string) $input['staff'] : '';
+        if (!$to) {
+            json_out(['error' => "That phone number doesn't look right."], 400);
+        }
+        if (!in_array($staff, staff_call_numbers(), true)) {
+            json_out(['error' => 'Pick which phone to ring.'], 400);
+        }
+        try {
+            twilio_api('POST', '/Calls.json', [
+                'To'     => $staff,
+                'From'   => cfg('twilio_phone_number'),
+                'Url'    => inbox_url('hooks/bridge.php?to=' . rawurlencode($to)),
+                'Method' => 'POST',
+            ]);
+        } catch (TwilioError $e) {
+            json_out(['error' => 'Twilio: ' . $e->getMessage()], 400);
+        }
+        json_out(['ok' => true]);
+    }
+
     if ($action === 'send' && $method === 'POST') {
         $to = e164(isset($input['to']) ? $input['to'] : '');
         $body = trim(isset($input['body']) ? (string) $input['body'] : '');

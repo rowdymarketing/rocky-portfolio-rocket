@@ -195,6 +195,13 @@ function is_staff($phone)
     return in_array($phone, (array) cfg('staff_notify_numbers', []), true);
 }
 
+/** Staff phones the inbox's Call button can ring (defaults to the alert phones). */
+function staff_call_numbers()
+{
+    $list = (array) cfg('call_from_numbers', []);
+    return $list ?: (array) cfg('staff_notify_numbers', []);
+}
+
 function fmt_duration($seconds)
 {
     $s = (int) $seconds;

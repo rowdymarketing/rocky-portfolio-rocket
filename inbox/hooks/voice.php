@@ -2,10 +2,10 @@
 // Incoming call. Set as the Twilio number's "A call comes in" webhook:
 //   https://coffeeeverafter.com/inbox/hooks/voice.php  (HTTP POST)
 //
-// Flow: (optional: ring staff phones) -> greeting that explains we reply by
-// text and asks the caller to press 1 to agree -> (asked once more if they
-// don't) -> voicemail with transcript. Callers who don't agree are invited to
-// text us instead; we never call back.
+// Flow: (optional: ring staff phones) -> greeting that offers text replies
+// ("press 1 if it's OK to text you") -> voicemail with transcript. Everyone can
+// leave a message; only callers who pressed 1 are marked OK to text. Others
+// get a call back from the inbox's Call button.
 require __DIR__ . '/../lib/core.php';
 require __DIR__ . '/../lib/consent.php';
 
@@ -14,63 +14,55 @@ $hooks = rtrim(cfg('inbox_path', '/inbox'), '/') . '/hooks';
 $step = isset($_GET['step']) ? $_GET['step'] : '';
 $shop = cfg('shop_name', 'us');
 
-function consent_greeting()
+function voicemail_greeting()
 {
     $shop = cfg('shop_name', 'us');
-    return cfg('consent_greeting_text') ?: "Thanks for calling $shop. We can't pick up right now. "
-        . "We reply to all messages by text message at this number. "
-        . "Message and data rates may apply. You can reply HELP for help or STOP to opt out at any time. "
-        . "Our texting terms and privacy policy are on our website, coffee ever after dot com. "
-        . "To leave a message and agree to receive text replies from $shop about your question, press 1 now.";
+    $site = cfg('website_spoken', 'coffee ever after dot com');
+    // The texting part covers what carriers require: what the texts are for,
+    // rates, HELP/STOP, where the terms are, and a clear "press 1" to agree.
+    return cfg('voicemail_greeting_text') ?: "Thanks for calling $shop. We can't pick up right now, but we'll get back to you soon. "
+        . "If it's OK for us to reply to your question by text message at this number, press 1. "
+        . "Message and data rates may apply, and you can reply HELP for help or STOP to opt out at any time. "
+        . "Our texting terms and privacy policy are at $site. "
+        . "Or, just stay on the line to leave a message.";
 }
 
-function gather($hooks, $attempt, $inner)
+function record_twiml($hooks, $agreed)
 {
-    return '<Gather numDigits="1" timeout="5" action="' . x("$hooks/voice.php?step=consent&attempt=$attempt") . '" method="POST">'
-        . $inner . '</Gather>'
-        . '<Redirect method="POST">' . x("$hooks/voice.php?step=consent&attempt=$attempt") . '</Redirect>';
+    $flag = $agreed ? '1' : '0';
+    return '<Record action="' . x("$hooks/voicemail-done.php?consent=$flag") . '" method="POST"'
+        . ' maxLength="' . (int) cfg('voicemail_max_seconds', 120) . '"'
+        . ' playBeep="true" finishOnKey="#" timeout="5" trim="trim-silence"'
+        . ' transcribe="true" transcribeCallback="' . x("$hooks/transcription.php?consent=$flag") . '"/>'
+        // Only reached if the caller stayed silent and nothing was recorded.
+        . say("We didn't catch a message. Goodbye!")
+        . '<Hangup/>';
 }
 
-// Step 1: greeting + "press 1 to leave a message and get a text reply".
+// Step 1: greeting. Pressing 1 (even mid-greeting) jumps to step 2; otherwise
+// the <Redirect> continues to step 2 with no keypress.
 function greeting_twiml($hooks)
 {
     $greeting = cfg('greeting_audio_url')
         ? '<Play>' . x(cfg('greeting_audio_url')) . '</Play>'
-        : say(consent_greeting());
-    return gather($hooks, 1, $greeting);
+        : say(voicemail_greeting());
+    return '<Gather numDigits="1" timeout="4" action="' . x("$hooks/voice.php?step=consent") . '" method="POST">'
+        . $greeting . '</Gather>'
+        . '<Redirect method="POST">' . x("$hooks/voice.php?step=consent") . '</Redirect>';
 }
 
-// Step 2: only callers who press 1 can leave a message. We reply by text only
-// and never call back, so we don't take messages we can't answer.
+// Step 2: record whether they agreed, then take the message either way.
 if ($step === 'consent') {
     $agreed = isset($params['Digits']) && $params['Digits'] === '1';
-    $attempt = isset($_GET['attempt']) ? (int) $_GET['attempt'] : 1;
-    $from = isset($params['From']) ? $params['From'] : '';
-    $callSid = isset($params['CallSid']) ? $params['CallSid'] : '';
-
-    if (!$agreed && $attempt < 2) {
-        // One more chance: many callers miss the first prompt.
-        twiml(gather($hooks, 2, say(cfg('consent_reprompt_text')
-            ?: "We reply to messages by text only. To leave a message and get a text reply, press 1 now.")));
-    }
-
-    consent_record($from, $callSid, $agreed);
-
-    if (!$agreed) {
-        twiml(say(cfg('consent_declined_text')
-            ?: "No problem. You're welcome to text us anytime at this number, or visit us at the shop. Thanks for calling, goodbye!")
-            . '<Hangup/>');
-    }
-
-    twiml(say(cfg('consent_confirmed_text')
-            ?: "Thank you. You've agreed to receive text replies from $shop about your question. Please leave your name and message after the beep.")
-        . '<Record action="' . x("$hooks/voicemail-done.php?consent=1") . '" method="POST"'
-        . ' maxLength="' . (int) cfg('voicemail_max_seconds', 120) . '"'
-        . ' playBeep="true" finishOnKey="#" timeout="5" trim="trim-silence"'
-        . ' transcribe="true" transcribeCallback="' . x("$hooks/transcription.php?consent=1") . '"/>'
-        // Only reached if the caller stayed silent and nothing was recorded.
-        . say("We didn't catch a message. Goodbye!")
-        . '<Hangup/>');
+    consent_record(
+        isset($params['From']) ? $params['From'] : '',
+        isset($params['CallSid']) ? $params['CallSid'] : '',
+        $agreed
+    );
+    $intro = $agreed
+        ? (cfg('consent_confirmed_text') ?: "Thank you. You've agreed to receive text replies from $shop about your question. Please leave your name and message after the beep.")
+        : (cfg('no_press_text') ?: "Please leave your name and message after the beep.");
+    twiml(say($intro) . record_twiml($hooks, $agreed));
 }
 
 if ($step === 'after-dial') {

@@ -10,6 +10,7 @@ $boot = [
     'shopName'     => $shopName,
     'shopNumber'   => cfg('twilio_phone_number'),
     'quickReplies' => array_values((array) cfg('quick_replies', [])),
+    'callPhones'   => array_values(staff_call_numbers()),
 ];
 ?><!doctype html>
 <html lang="en">
@@ -67,11 +68,16 @@ $boot = [
             <div class="subtle" id="consentStatus"></div>
           </div>
           <input class="input" id="newNumber" placeholder="Customer's phone number" inputmode="tel" hidden>
+          <div class="call-controls" id="callControls" hidden>
+            <select class="input call-from" id="callFrom" title="Phone to ring" hidden></select>
+            <button class="primary small" id="callButton">📞 Call</button>
+          </div>
         </header>
+        <div class="call-status" id="callStatus" hidden></div>
         <div class="messages" id="messages"></div>
         <footer class="composer">
           <div class="consent-warning" id="consentWarning" hidden>
-            <span>This customer hasn't agreed to texts yet. If they told you in person it's OK to text them, record it here.</span>
+            <span>This customer hasn't agreed to texts yet. Call them, or if they told you in person it's OK to text them, record it here.</span>
             <button class="primary small" id="markConsent">They agreed in person</button>
           </div>
           <div class="quick" id="quick"></div>

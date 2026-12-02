@@ -65,17 +65,19 @@ inside it), then make sure each one opens:
 
 Link them from the WordPress homepage or footer too.
 
-### How callers agree to texts
+### How callers agree to texts, and calling customers back
 
-The shop replies by text only and never calls customers back. The voicemail
-greeting explains this (plus rates, HELP/STOP, and where the terms are) and
-asks callers to **press 1** to leave a message and agree to text replies.
-Callers who don't press 1 are asked once more; if they still don't, no message
-is taken and they're invited to text the shop instead. People who text the
-number first have already agreed. If a customer tells staff in person that it's OK to
-text them, tap **They agreed in person** in the inbox (or confirm when
-sending); the inbox saves the date and method. Who pressed 1 is saved in
-`inbox/data/consent.json` (blocked from the web).
+The shop prefers texting. The voicemail greeting asks callers to **press 1**
+if it's OK to reply by text (and covers rates, HELP/STOP, and where the terms
+are). Everyone can leave a message either way. Alerts and the inbox show
+"✅ Pressed 1, OK to text" or "☎️ Didn't press 1, call them back". People who
+text the number first have already agreed. If a customer tells staff in
+person that it's OK to text them, tap **They agreed in person** in the inbox.
+Consent is saved in `inbox/data/consent.json` (blocked from the web).
+
+To call a customer, tap **📞 Call** in their conversation. Twilio rings the
+staff member's cell; answer and press 1 or say "yes", and it connects the
+customer, who sees the shop number. Calls appear in the conversation.
 
 ### 3. Register for business texting (A2P 10DLC)
 

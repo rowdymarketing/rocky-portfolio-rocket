@@ -20,11 +20,13 @@ try {
         ? twilio_api('GET', '/Calls.json', ['ParentCallSid' => $callSid, 'Status' => 'completed', 'PageSize' => 1])
         : ['calls' => []];
 
-    // Voicemails get their own alert, answered calls need none, and callers
-    // who never agreed to texts can't be replied to (we don't call back).
+    // Voicemails get their own alert, and answered calls need none.
     $from = isset($params['From']) ? $params['From'] : '';
-    if (empty($recordings['recordings']) && empty($answered['calls']) && consent_for_number($from)) {
-        notify_staff("📵 Missed call from " . pretty_phone($from) . ", no voicemail left. They've agreed to texts before.\n\nText them: " . portal_link($from));
+    if (empty($recordings['recordings']) && empty($answered['calls'])) {
+        $next = consent_for_number($from)
+            ? "They've agreed to texts. Text or call them: " . portal_link($from)
+            : "They haven't agreed to texts. Call them back from the inbox: " . portal_link($from);
+        notify_staff("📵 Missed call from " . pretty_phone($from) . ", no voicemail left.\n\n$next");
     }
 } catch (Exception $e) {
     error_log('Shop Inbox: missed-call check failed: ' . $e->getMessage());

@@ -85,6 +85,7 @@
   function preview(item) {
     if (item.kind === "voicemail") return "🎙 Voicemail" + (item.body ? ": " + item.body : "");
     if (item.kind === "missed") return "📵 Missed call";
+    if (item.kind === "call") return "📞 You called";
     return (item.direction === "out" ? "You: " : "") + (item.body || (item.media && item.media.length ? "📷 Photo" : ""));
   }
 
@@ -203,6 +204,11 @@
   }
 
   function bubble(i) {
+    if (i.kind === "call") {
+      var talked = i.status === "completed" && i.duration > 0;
+      return '<div class="event">📞 ' + (talked ? "You called · " + duration(i.duration) : "You called · no answer") +
+        " · " + esc(when(i.at, true)) + "</div>";
+    }
     if (i.kind === "missed") {
       return '<div class="event">📵 Missed call, no voicemail · ' + esc(when(i.at, true)) + "</div>";
     }
@@ -247,6 +253,7 @@
       var how = consentFor(state.selected);
       $("consentStatus").textContent = how ? "✅ OK to text: " + how : "Hasn't agreed to texts yet";
     }
+    $("callControls").hidden = state.composingNew || !(boot.callPhones || []).length;
     var target = state.composingNew ? toE164($("newNumber").value) : state.selected;
     $("consentWarning").hidden = !target || mayText(target);
 
@@ -390,6 +397,46 @@
   });
   $("draft").addEventListener("input", updateComposer);
   $("newNumber").addEventListener("input", render);
+
+  // Call button: ring the staff member's cell, then connect the customer.
+  var CALL_KEY = "shop-inbox-call-from";
+  var phones = boot.callPhones || [];
+  $("callFrom").innerHTML = phones.map(function (p) {
+    return '<option value="' + esc(p) + '">Ring ' + esc(prettyPhone(p)) + "</option>";
+  }).join("");
+  $("callFrom").hidden = phones.length < 2;
+  try {
+    var saved = localStorage.getItem(CALL_KEY);
+    if (saved && phones.indexOf(saved) !== -1) $("callFrom").value = saved;
+  } catch (e) {}
+  $("callFrom").addEventListener("change", function () {
+    try { localStorage.setItem(CALL_KEY, $("callFrom").value); } catch (e) {}
+  });
+
+  var callTimer = null;
+  function callStatus(text, isError) {
+    clearTimeout(callTimer);
+    $("callStatus").textContent = text;
+    $("callStatus").classList.toggle("error", !!isError);
+    $("callStatus").hidden = !text;
+    if (text && !isError) callTimer = setTimeout(function () { $("callStatus").hidden = true; }, 45000);
+  }
+
+  $("callButton").addEventListener("click", function () {
+    var to = state.selected;
+    var staff = $("callFrom").value || phones[0];
+    if (!to || !staff) return;
+    if (!window.confirm("Call " + prettyPhone(to) + "?\n\nWe'll ring your phone, " + prettyPhone(staff) +
+        ". Answer, then press 1 or say \u201cyes\u201d to connect. They'll see the shop number.")) return;
+    $("callButton").disabled = true;
+    callStatus("Starting the call…");
+    post("call", { to: to, staff: staff }).then(function (r) {
+      $("callButton").disabled = false;
+      if (r.status === 401) { window.location.reload(); return; }
+      if (!r.ok) { callStatus(r.body.error || "Couldn't start the call", true); return; }
+      callStatus("📞 Ringing your phone, " + prettyPhone(staff) + ". Answer, then press 1 or say \u201cyes\u201d to connect.");
+    });
+  });
   $("markConsent").addEventListener("click", function () {
     var phone = state.composingNew ? toE164($("newNumber").value) : state.selected;
     if (!phone) return;
