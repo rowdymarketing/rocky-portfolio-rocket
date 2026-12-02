@@ -342,7 +342,7 @@
       return;
     }
     if (!mayText(to)) {
-      if (!window.confirm("This customer hasn't agreed to texts.\n\nDid they tell you in person that it's OK to text them? Click OK to record their consent and send.")) {
+      if (!window.confirm("This customer hasn't agreed to texts.\n\nDid they say yes to texts, on a call or in person? Click OK to record that and send.")) {
         return;
       }
       $("send").disabled = true;
@@ -384,6 +384,10 @@
   });
   $("search").addEventListener("input", function (e) { state.search = e.target.value; render(); });
   $("back").addEventListener("click", closeThread);
+  $("brandHome").addEventListener("click", function () {
+    closeThread();
+    $("list").scrollTop = 0;
+  });
   $("newText").addEventListener("click", function () {
     state.composingNew = true;
     state.selected = null;
@@ -440,7 +444,7 @@
   $("markConsent").addEventListener("click", function () {
     var phone = state.composingNew ? toE164($("newNumber").value) : state.selected;
     if (!phone) return;
-    if (!window.confirm("Record that " + prettyPhone(phone) + " told you in person it's OK to text them?")) return;
+    if (!window.confirm("Record that " + prettyPhone(phone) + " said yes (on a call or in person) to receiving texts from us?")) return;
     recordConsent(phone).catch(function (e) {
       $("sendError").textContent = e.message;
       $("sendError").hidden = false;
@@ -451,17 +455,84 @@
   });
   $("send").addEventListener("click", send);
 
-  $("quick").innerHTML = (boot.quickReplies || []).map(function (q, n) {
-    return '<button class="chip" data-quick="' + n + '" title="' + esc(q) + '">' +
-      esc(q.length > 34 ? q.slice(0, 32) + "…" : q) + "</button>";
-  }).join("");
-  $("quick").addEventListener("click", function (e) {
-    var chip = e.target.closest("[data-quick]");
-    if (!chip) return;
-    $("draft").value = boot.quickReplies[+chip.getAttribute("data-quick")];
-    updateComposer();
-    $("draft").focus();
+  // Templates: a collapsible list staff pick from, editable right here.
+  var templates = boot.templates || [];
+  function fillShop(text) { return String(text).split("{shop}").join(boot.shopName || ""); }
+
+  function renderTemplates() {
+    $("tplPick").innerHTML = (templates.length ? templates.map(function (t, n) {
+      return '<button class="tpl" data-tpl="' + n + '"><strong>' + esc(t.title) + "</strong><span>" +
+        esc(fillShop(t.body)) + "</span></button>";
+    }).join("") : '<div class="subtle">No templates yet.</div>') +
+      '<button class="ghost tpl-edit-btn" id="tplEditOpen">✏️ Edit templates</button>';
+  }
+
+  function renderTemplateEditor(list) {
+    $("tplEdit").innerHTML = list.map(function (t, n) {
+      return '<div class="tpl-row" data-row="' + n + '">' +
+        '<input class="input" data-field="title" maxlength="60" placeholder="Name" value="' + esc(t.title) + '">' +
+        '<textarea class="input" data-field="body" rows="3" maxlength="1600" placeholder="Message text">' + esc(t.body) + "</textarea>" +
+        '<button class="ghost" data-del="' + n + '">Delete</button></div>';
+    }).join("") +
+      '<div class="subtle">Tip: write {shop} to insert the shop name.</div>' +
+      '<div class="tpl-actions"><button class="ghost" id="tplAdd">+ Add template</button>' +
+      '<span><button class="ghost" id="tplCancel">Cancel</button> <button class="primary small" id="tplSave">Save</button></span></div>';
+  }
+
+  function readEditor() {
+    return Array.prototype.map.call($("tplEdit").querySelectorAll(".tpl-row"), function (row) {
+      return {
+        title: row.querySelector('[data-field="title"]').value,
+        body: row.querySelector('[data-field="body"]').value,
+      };
+    });
+  }
+
+  function editing(on) {
+    $("tplPick").hidden = on;
+    $("tplEdit").hidden = !on;
+    if (on) renderTemplateEditor(templates); else renderTemplates();
+  }
+
+  $("templates").addEventListener("click", function (e) {
+    var pick = e.target.closest("[data-tpl]");
+    if (pick) {
+      var text = fillShop(templates[+pick.getAttribute("data-tpl")].body);
+      var current = $("draft").value.trim();
+      $("draft").value = current ? current + " " + text : text;
+      $("templates").open = false;
+      updateComposer();
+      $("draft").focus();
+      return;
+    }
+    if (e.target.id === "tplEditOpen") { editing(true); return; }
+    if (e.target.id === "tplCancel") { editing(false); return; }
+    if (e.target.id === "tplAdd") {
+      var list = readEditor();
+      list.push({ title: "", body: "" });
+      renderTemplateEditor(list);
+      var rows = $("tplEdit").querySelectorAll(".tpl-row");
+      rows[rows.length - 1].querySelector("input").focus();
+      return;
+    }
+    var del = e.target.closest("[data-del]");
+    if (del) {
+      var kept = readEditor();
+      kept.splice(+del.getAttribute("data-del"), 1);
+      renderTemplateEditor(kept);
+      return;
+    }
+    if (e.target.id === "tplSave") {
+      e.target.disabled = true;
+      post("templates", { templates: readEditor() }).then(function (r) {
+        e.target.disabled = false;
+        if (!r.ok) { window.alert(r.body.error || "Couldn't save templates"); return; }
+        templates = r.body.templates;
+        editing(false);
+      });
+    }
   });
+  renderTemplates();
 
   // ------------------------------------------------------------ Start
   var linked = new URLSearchParams(window.location.search).get("c");

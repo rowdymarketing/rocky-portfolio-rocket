@@ -3,6 +3,7 @@
 require __DIR__ . '/lib/core.php';
 require __DIR__ . '/lib/inbox.php';
 require __DIR__ . '/lib/consent.php';
+require __DIR__ . '/lib/templates.php';
 
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 $method = $_SERVER['REQUEST_METHOD'];
@@ -51,8 +52,16 @@ try {
         if (!$phone) {
             json_out(['error' => "That phone number doesn't look right."], 400);
         }
-        consent_record($phone, '', true, 'in person');
+        consent_record($phone, '', true, 'agreed on a call or in person');
         json_out(['ok' => true, 'consent' => consent_read()['numbers'][$phone]]);
+    }
+
+    if ($action === 'templates' && $method === 'POST') {
+        try {
+            json_out(['templates' => templates_save(isset($input['templates']) ? $input['templates'] : [])]);
+        } catch (Exception $e) {
+            json_out(['error' => $e->getMessage()], 500);
+        }
     }
 
     if ($action === 'call' && $method === 'POST') {

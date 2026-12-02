@@ -181,7 +181,7 @@ Twilio).
 | `greeting_text` | The greeting read by a computer voice if no MP3 is set |
 | `auto_reply_after_voicemail` | Automatic text to callers after they leave a message |
 | `notify_missed_calls` | Alerts for hang-ups with no voicemail (on by default) |
-| `quick_replies` | The one-tap replies in the inbox |
+| (templates) | Edited in the inbox: 📋 Templates → ✏️ Edit templates. Saved to `inbox/data/templates.json` |
 
 To change the staff password, edit `portal_password`. Everyone is signed out
 and signs in again with the new one.

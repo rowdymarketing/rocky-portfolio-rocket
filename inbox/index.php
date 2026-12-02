@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/lib/core.php';
+require __DIR__ . '/lib/templates.php';
 
 $signedIn = is_signed_in();
 $shopName = cfg('shop_name', 'Shop Inbox');
@@ -9,7 +10,7 @@ $asset = function ($file) {
 $boot = [
     'shopName'     => $shopName,
     'shopNumber'   => cfg('twilio_phone_number'),
-    'quickReplies' => array_values((array) cfg('quick_replies', [])),
+    'templates'    => templates_read(),
     'callPhones'   => array_values(staff_call_numbers()),
 ];
 ?><!doctype html>
@@ -42,7 +43,7 @@ $boot = [
     <aside class="sidebar">
       <header class="sidebar-header">
         <div>
-          <div class="brand">☕ <?= x($shopName) ?></div>
+          <button class="brand" id="brandHome" title="Home">☕ <?= x($shopName) ?></button>
           <div class="subtle"><?= x(pretty_phone(cfg('twilio_phone_number'))) ?></div>
         </div>
         <div class="header-actions">
@@ -62,7 +63,7 @@ $boot = [
       </div>
       <div class="thread-view" id="threadView" hidden>
         <header class="thread-header">
-          <button class="back" id="back" aria-label="Back">‹</button>
+          <button class="home" id="back" title="Back to all conversations">⌂ Home</button>
           <div id="threadInfo">
             <div class="thread-title" id="threadTitle"></div>
             <div class="subtle" id="consentStatus"></div>
@@ -77,10 +78,14 @@ $boot = [
         <div class="messages" id="messages"></div>
         <footer class="composer">
           <div class="consent-warning" id="consentWarning" hidden>
-            <span>This customer hasn't agreed to texts yet. Call them, or if they told you in person it's OK to text them, record it here.</span>
-            <button class="primary small" id="markConsent">They agreed in person</button>
+            <span>This customer hasn't agreed to texts yet. Call them (📞 above) and ask: <em>"Is it OK if we text you at this number about your question?"</em> If they say yes, on the call or in person, record it here.</span>
+            <button class="primary small" id="markConsent">They said yes</button>
           </div>
-          <div class="quick" id="quick"></div>
+          <details class="templates" id="templates">
+            <summary>📋 Templates</summary>
+            <div class="tpl-pick" id="tplPick"></div>
+            <div class="tpl-edit" id="tplEdit" hidden></div>
+          </details>
           <div class="error" id="sendError" hidden></div>
           <div class="compose-row">
             <textarea class="input textarea" id="draft" rows="2" placeholder="Type a text message"></textarea>

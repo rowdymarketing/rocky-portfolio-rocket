@@ -62,11 +62,6 @@ return [
     // Text staff when someone hangs up without leaving a voicemail.
     'notify_missed_calls' => true,
 
-    // One-tap replies shown in the inbox.
-    'quick_replies' => [
-        // First text to a new caller: confirms who we are and how to opt out.
-        "Hi, this is Coffee Ever After replying to your message! \n\nMsg & data rates may apply. Reply HELP for help, STOP to opt out.",
-        'Your loyalty account has been reset. You can sign in again now!',
-        'Your order is ready for pickup! ☕',
-    ],
+    // Message templates are edited in the inbox itself (📋 Templates, then
+    // ✏️ Edit templates), so there's nothing to set here.
 ];
