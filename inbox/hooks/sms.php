@@ -2,6 +2,7 @@
 // Incoming text. Set as the Twilio number's "A message comes in" webhook:
 //   https://coffeeeverafter.com/inbox/hooks/sms.php  (HTTP POST)
 require __DIR__ . '/../lib/core.php';
+require __DIR__ . '/../lib/names.php';
 
 $params = read_twilio_webhook();
 $from = isset($params['From']) ? $params['From'] : '';
@@ -16,6 +17,6 @@ $media = (int) (isset($params['NumMedia']) ? $params['NumMedia'] : 0);
 $attachment = $media ? "\n[$media photo/attachment" . ($media > 1 ? 's' : '') . ']' : '';
 $body = mb_substr(trim(isset($params['Body']) ? $params['Body'] : ''), 0, 900);
 
-notify_staff("💬 New text from " . pretty_phone($from) . ":\n\"$body\"$attachment\n\nReply: " . portal_link($from));
+notify_staff("💬 New text from " . customer_label($from) . ":\n\"$body\"$attachment\n\nReply: " . portal_link($from));
 
 twiml(''); // no automatic reply to the customer

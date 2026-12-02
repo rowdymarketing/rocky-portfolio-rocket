@@ -78,6 +78,11 @@ agreed. If a customer says yes on a call back or in person, tap **They said
 yes** in the inbox.
 Consent is saved in `inbox/data/consent.json` (blocked from the web).
 
+To name a customer, tap the number at the top of their conversation and type
+a first, last or full name (leave it empty to remove it). Names show in the
+list, work in search, and appear in staff alerts. They're saved in
+`inbox/data/names.json` (blocked from the web).
+
 To call a customer, tap **📞 Call** in their conversation. Twilio rings the
 staff member's cell; answer and press 1 or say "yes", and it connects the
 customer, who sees the shop number. Calls appear in the conversation.

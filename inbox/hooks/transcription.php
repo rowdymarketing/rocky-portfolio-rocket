@@ -2,6 +2,7 @@
 // Twilio posts the voicemail transcript here, usually a minute or two after
 // the call. This is what texts staff about a new voicemail.
 require __DIR__ . '/../lib/core.php';
+require __DIR__ . '/../lib/names.php';
 require __DIR__ . '/../lib/consent.php';
 
 $params = read_twilio_webhook();
@@ -32,6 +33,6 @@ if ($agreed) {
     $next = "☎️ Didn't agree to texts. Call them back from the inbox: " . portal_link($from);
 }
 
-notify_staff("📞 New voicemail from " . pretty_phone($from) . "$duration:\n$text\n\n$next");
+notify_staff("📞 New voicemail from " . customer_label($from) . "$duration:\n$text\n\n$next");
 
 http_response_code(204);

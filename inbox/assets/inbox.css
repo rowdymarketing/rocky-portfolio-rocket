@@ -190,7 +190,10 @@ button { font: inherit; cursor: pointer; }
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
-.thread-title { font-family: var(--serif); font-weight: 700; font-size: 17px; white-space: nowrap; }
+.thread-title { font-family: var(--serif); font-weight: 700; font-size: 17px; white-space: nowrap; border: 0; background: none; color: inherit; padding: 0; cursor: pointer; text-align: left; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: block; }
+.title-phone, .row-phone { font-family: inherit; font-weight: 400; color: var(--muted); font-size: 0.85em; }
+.edit-name { font-family: var(--mono); font-weight: 400; font-size: 11px; letter-spacing: 0.06em; color: var(--accent-2); margin-left: 4px; }
+.thread-title:hover .edit-name { text-decoration: underline; }
 #threadInfo { flex: 1; min-width: 0; }
 .call-controls { display: flex; gap: 6px; align-items: center; margin-left: auto; flex-shrink: 0; }
 .call-from { width: auto; padding: 6px 8px; font-size: 13px; }

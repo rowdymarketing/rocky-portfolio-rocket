@@ -2,6 +2,7 @@
 // Optional. Set as the Twilio number's "Call status changes" URL.
 // Texts staff when a caller hangs up without leaving a voicemail.
 require __DIR__ . '/../lib/core.php';
+require __DIR__ . '/../lib/names.php';
 require __DIR__ . '/../lib/consent.php';
 
 $params = read_twilio_webhook();
@@ -26,7 +27,7 @@ try {
         $next = consent_for_number($from)
             ? "They've agreed to texts. Text or call them: " . portal_link($from)
             : "They haven't agreed to texts. Call them back from the inbox: " . portal_link($from);
-        notify_staff("📵 Missed call from " . pretty_phone($from) . ", no voicemail left.\n\n$next");
+        notify_staff("📵 Missed call from " . customer_label($from) . ", no voicemail left.\n\n$next");
     }
 } catch (Exception $e) {
     error_log('Shop Inbox: missed-call check failed: ' . $e->getMessage());

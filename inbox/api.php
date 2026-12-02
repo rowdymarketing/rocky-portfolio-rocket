@@ -4,6 +4,7 @@ require __DIR__ . '/lib/core.php';
 require __DIR__ . '/lib/inbox.php';
 require __DIR__ . '/lib/consent.php';
 require __DIR__ . '/lib/templates.php';
+require __DIR__ . '/lib/names.php';
 
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 $method = $_SERVER['REQUEST_METHOD'];
@@ -43,7 +44,11 @@ if (!is_signed_in()) {
 try {
     if ($action === 'inbox' && $method === 'GET') {
         $customer = isset($_GET['customer']) ? e164($_GET['customer']) : null;
-        json_out(['items' => load_inbox($customer), 'consented' => (object) consent_read()['numbers']]);
+        json_out([
+            'items'     => load_inbox($customer),
+            'consented' => (object) consent_read()['numbers'],
+            'names'     => (object) names_read(),
+        ]);
     }
 
     if ($action === 'consent' && $method === 'POST') {
@@ -54,6 +59,18 @@ try {
         }
         consent_record($phone, '', true, 'agreed on a call or in person');
         json_out(['ok' => true, 'consent' => consent_read()['numbers'][$phone]]);
+    }
+
+    if ($action === 'name' && $method === 'POST') {
+        $phone = e164(isset($input['phone']) ? $input['phone'] : '');
+        if (!$phone) {
+            json_out(['error' => 'Invalid phone number'], 400);
+        }
+        try {
+            json_out(['name' => name_set($phone, isset($input['name']) ? $input['name'] : '')]);
+        } catch (Exception $e) {
+            json_out(['error' => $e->getMessage()], 500);
+        }
     }
 
     if ($action === 'templates' && $method === 'POST') {

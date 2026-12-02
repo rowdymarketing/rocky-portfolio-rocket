@@ -104,6 +104,7 @@
     search: "",
     seen: loadSeen(),   // customer -> ISO time last read (this device)
     loaded: false,
+    names: {},          // number -> name staff typed
     consented: {},      // number -> {agreed_at, method}: pressed 1, or in person
     threadKey: "",      // what's currently drawn in the thread, to avoid redraws
   };
@@ -184,6 +185,7 @@
     var shown = convs.filter(function (c) {
       if (!q) return true;
       if (digits && c.customer.indexOf(digits) !== -1) return true;
+      if ((state.names[c.customer] || "").toLowerCase().indexOf(q) !== -1) return true;
       return c.items.some(function (i) { return (i.body || "").toLowerCase().indexOf(q) !== -1; });
     });
 
@@ -196,7 +198,8 @@
         return '<li><button class="row' + (unread ? " unread" : "") + (c.customer === state.selected ? " active" : "") +
           '" data-customer="' + esc(c.customer) + '">' +
           '<div class="row-top"><span class="row-name">' + (unread ? '<span class="dot" aria-label="unread"></span>' : "") +
-          esc(prettyPhone(c.customer)) + '</span><span class="subtle">' + esc(when(c.last.at)) + "</span></div>" +
+          (state.names[c.customer] ? esc(state.names[c.customer]) + ' <span class="row-phone">' + esc(prettyPhone(c.customer)) + "</span>"
+            : esc(prettyPhone(c.customer))) + '</span><span class="subtle">' + esc(when(c.last.at)) + "</span></div>" +
           '<div class="row-preview">' + esc(preview(c.last)) + "</div></button></li>";
       }).join("");
     }
@@ -250,7 +253,10 @@
     $("threadInfo").hidden = state.composingNew;
     $("newNumber").hidden = !state.composingNew;
     if (!state.composingNew) {
-      $("threadTitle").textContent = prettyPhone(state.selected);
+      var name = state.names[state.selected];
+      $("threadTitle").innerHTML = name
+        ? esc(name) + ' <span class="title-phone">' + esc(prettyPhone(state.selected)) + '</span> <span class="edit-name">✏️</span>'
+        : esc(prettyPhone(state.selected)) + ' <span class="edit-name add">+ Add name</span>';
       var how = consentFor(state.selected);
       $("consentStatus").textContent = how ? "✅ OK to text: " + how : "Hasn't agreed to texts yet";
     }
@@ -284,6 +290,7 @@
           merge(body.items);
           var c = body.consented || {};
           Object.keys(c).forEach(function (n) { state.consented[n] = c[n]; });
+          state.names = body.names || {};
           state.loaded = true;
           $("loadError").hidden = true;
           render();
@@ -385,6 +392,19 @@
   });
   $("search").addEventListener("input", function (e) { state.search = e.target.value; render(); });
   $("back").addEventListener("click", closeThread);
+  $("threadTitle").addEventListener("click", function () {
+    var phone = state.selected;
+    if (!phone) return;
+    var name = window.prompt("Name for " + prettyPhone(phone) + " (first, last or full name). Leave empty to remove.",
+      state.names[phone] || "");
+    if (name === null) return;
+    post("name", { phone: phone, name: name }).then(function (r) {
+      if (!r.ok) { window.alert(r.body.error || "Couldn't save the name"); return; }
+      if (r.body.name) state.names[phone] = r.body.name; else delete state.names[phone];
+      state.threadKey = "";
+      render();
+    });
+  });
   $("brandHome").addEventListener("click", function () {
     closeThread();
     $("list").scrollTop = 0;

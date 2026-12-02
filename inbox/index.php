@@ -63,7 +63,7 @@ $boot = [
           <button class="ghost" id="logout">Sign out</button>
         </div>
       </header>
-      <input class="input search" id="search" placeholder="Search number or message" type="search">
+      <input class="input search" id="search" placeholder="Search name, number or message" type="search">
       <div class="error-banner" id="loadError" hidden></div>
       <ul class="list" id="list"><li class="empty">Loading…</li></ul>
     </aside>
@@ -77,7 +77,7 @@ $boot = [
         <header class="thread-header">
           <button class="home" id="back" title="Back to all conversations">⌂ Home</button>
           <div id="threadInfo">
-            <div class="thread-title" id="threadTitle"></div>
+            <button class="thread-title" id="threadTitle" title="Add or change name"></button>
             <div class="subtle" id="consentStatus"></div>
           </div>
           <input class="input" id="newNumber" placeholder="Customer's phone number" inputmode="tel" hidden>
