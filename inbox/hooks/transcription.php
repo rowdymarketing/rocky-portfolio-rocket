@@ -2,11 +2,16 @@
 // Twilio posts the voicemail transcript here, usually a minute or two after
 // the call. This is what texts staff about a new voicemail.
 require __DIR__ . '/../lib/core.php';
+require __DIR__ . '/../lib/hidden.php';
 require __DIR__ . '/../lib/names.php';
 require __DIR__ . '/../lib/consent.php';
 
 $params = read_twilio_webhook();
 $from = isset($params['From']) ? $params['From'] : '';
+if (is_blocked($from)) {
+    http_response_code(204);
+    exit;
+}
 
 $duration = '';
 if (!empty($params['RecordingSid'])) {

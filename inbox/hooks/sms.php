@@ -2,6 +2,7 @@
 // Incoming text. Set as the Twilio number's "A message comes in" webhook:
 //   https://coffeeeverafter.com/inbox/hooks/sms.php  (HTTP POST)
 require __DIR__ . '/../lib/core.php';
+require __DIR__ . '/../lib/hidden.php';
 require __DIR__ . '/../lib/names.php';
 
 $params = read_twilio_webhook();
@@ -11,6 +12,10 @@ if (is_staff($from)) {
     // A staff member replied to an alert. Point them to the inbox so the
     // customer gets the reply from the shop number.
     twiml('<Message>' . x('To reply to a customer, use the inbox: ' . portal_link()) . '</Message>');
+}
+
+if (is_blocked($from)) {
+    twiml(''); // blocked number: no alert, no reply
 }
 
 $media = (int) (isset($params['NumMedia']) ? $params['NumMedia'] : 0);

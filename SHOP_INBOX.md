@@ -83,6 +83,13 @@ a first, last or full name (leave it empty to remove it). Names show in the
 list, work in search, and appear in staff alerts. They're saved in
 `inbox/data/names.json` (blocked from the web).
 
+To get rid of spam, tap **🗑 Delete** in the conversation. **Delete** hides
+it (it comes back if that number contacts you again); **Delete & block** also
+rejects their calls with a busy signal and stops alerts from them. Blocked
+numbers are listed under "🚫 Blocked numbers" at the bottom of the list, where
+you can unblock them. Twilio's records are never erased. Saved in
+`inbox/data/hidden.json` (blocked from the web).
+
 To call a customer, tap **📞 Call** in their conversation. Twilio rings the
 staff member's cell; answer and press 1 or say "yes", and it connects the
 customer, who sees the shop number. Calls appear in the conversation.

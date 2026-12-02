@@ -2,6 +2,7 @@
 // Optional. Set as the Twilio number's "Call status changes" URL.
 // Texts staff when a caller hangs up without leaving a voicemail.
 require __DIR__ . '/../lib/core.php';
+require __DIR__ . '/../lib/hidden.php';
 require __DIR__ . '/../lib/names.php';
 require __DIR__ . '/../lib/consent.php';
 
@@ -23,7 +24,7 @@ try {
 
     // Voicemails get their own alert, and answered calls need none.
     $from = isset($params['From']) ? $params['From'] : '';
-    if (empty($recordings['recordings']) && empty($answered['calls'])) {
+    if (empty($recordings['recordings']) && empty($answered['calls']) && !is_blocked($from)) {
         $next = consent_for_number($from)
             ? "They've agreed to texts. Text or call them: " . portal_link($from)
             : "They haven't agreed to texts. Call them back from the inbox: " . portal_link($from);

@@ -5,6 +5,7 @@ require __DIR__ . '/lib/inbox.php';
 require __DIR__ . '/lib/consent.php';
 require __DIR__ . '/lib/templates.php';
 require __DIR__ . '/lib/names.php';
+require __DIR__ . '/lib/hidden.php';
 
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 $method = $_SERVER['REQUEST_METHOD'];
@@ -48,6 +49,8 @@ try {
             'items'     => load_inbox($customer),
             'consented' => (object) consent_read()['numbers'],
             'names'     => (object) names_read(),
+            'deleted'   => (object) hidden_read()['deleted'],
+            'blocked'   => (object) hidden_read()['blocked'],
         ]);
     }
 
@@ -59,6 +62,20 @@ try {
         }
         consent_record($phone, '', true, 'agreed on a call or in person');
         json_out(['ok' => true, 'consent' => consent_read()['numbers'][$phone]]);
+    }
+
+    if ($action === 'hide' && $method === 'POST') {
+        // Delete (hide) a conversation, block a number, or unblock it.
+        $phone = e164(isset($input['phone']) ? $input['phone'] : '');
+        $mode = isset($input['mode']) ? $input['mode'] : '';
+        if (!$phone || !in_array($mode, ['delete', 'block', 'unblock'], true)) {
+            json_out(['error' => 'Invalid request'], 400);
+        }
+        try {
+            json_out(hidden_update($phone, $mode, isset($input['through']) ? (string) $input['through'] : ''));
+        } catch (Exception $e) {
+            json_out(['error' => $e->getMessage()], 500);
+        }
     }
 
     if ($action === 'name' && $method === 'POST') {

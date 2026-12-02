@@ -7,12 +7,18 @@
 // leave a message; only callers who pressed 1 are marked OK to text. Others
 // get a call back from the inbox's Call button.
 require __DIR__ . '/../lib/core.php';
+require __DIR__ . '/../lib/hidden.php';
 require __DIR__ . '/../lib/consent.php';
 
 $params = read_twilio_webhook();
 $hooks = rtrim(cfg('inbox_path', '/inbox'), '/') . '/hooks';
 $step = isset($_GET['step']) ? $_GET['step'] : '';
 $shop = cfg('shop_name', 'us');
+
+// Numbers staff blocked in the inbox get a busy signal (no charge, no alert).
+if (is_blocked(isset($params['From']) ? $params['From'] : '')) {
+    twiml('<Reject reason="busy"/>');
+}
 
 function voicemail_greeting()
 {

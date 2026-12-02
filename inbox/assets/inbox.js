@@ -105,6 +105,9 @@
     seen: loadSeen(),   // customer -> ISO time last read (this device)
     loaded: false,
     names: {},          // number -> name staff typed
+    deleted: {},        // number -> hide items up to this time
+    blocked: {},        // number -> blocked (hidden unless "Blocked numbers" is open)
+    showBlocked: false,
     consented: {},      // number -> {agreed_at, method}: pressed 1, or in person
     threadKey: "",      // what's currently drawn in the thread, to avoid redraws
   };
@@ -117,6 +120,9 @@
     var byCustomer = {};
     Object.keys(state.items).forEach(function (id) {
       var i = state.items[id];
+      var blocked = state.blocked[i.customer];
+      if (blocked && !state.showBlocked && i.customer !== state.selected) return;
+      if (!blocked && state.deleted[i.customer] && Date.parse(i.at) <= Date.parse(state.deleted[i.customer])) return;
       (byCustomer[i.customer] = byCustomer[i.customer] || []).push(i);
     });
     return Object.keys(byCustomer).map(function (c) {
@@ -199,9 +205,14 @@
           '" data-customer="' + esc(c.customer) + '">' +
           '<div class="row-top"><span class="row-name">' + (unread ? '<span class="dot" aria-label="unread"></span>' : "") +
           (state.names[c.customer] ? esc(state.names[c.customer]) + ' <span class="row-phone">' + esc(prettyPhone(c.customer)) + "</span>"
-            : esc(prettyPhone(c.customer))) + '</span><span class="subtle">' + esc(when(c.last.at)) + "</span></div>" +
+            : esc(prettyPhone(c.customer))) + (state.blocked[c.customer] ? " 🚫" : "") + '</span><span class="subtle">' + esc(when(c.last.at)) + "</span></div>" +
           '<div class="row-preview">' + esc(preview(c.last)) + "</div></button></li>";
       }).join("");
+    }
+    var blockedCount = Object.keys(state.blocked).length;
+    if (state.loaded && blockedCount) {
+      html += '<li><button class="ghost blocked-toggle" id="blockedToggle">' +
+        (state.showBlocked ? "Hide blocked numbers" : "🚫 Blocked numbers (" + blockedCount + ")") + "</button></li>";
     }
     $("list").innerHTML = html;
   }
@@ -258,8 +269,12 @@
         ? esc(name) + ' <span class="title-phone">' + esc(prettyPhone(state.selected)) + '</span> <span class="edit-name">✏️</span>'
         : esc(prettyPhone(state.selected)) + ' <span class="edit-name add">+ Add name</span>';
       var how = consentFor(state.selected);
-      $("consentStatus").textContent = how ? "✅ OK to text: " + how : "Hasn't agreed to texts yet";
+      $("consentStatus").textContent = state.blocked[state.selected] ? "🚫 Blocked: calls rejected, no alerts"
+        : how ? "✅ OK to text: " + how : "Hasn't agreed to texts yet";
     }
+    var isBlocked = !state.composingNew && !!state.blocked[state.selected];
+    $("deleteButton").hidden = state.composingNew || isBlocked || !current;
+    $("unblockButton").hidden = !isBlocked;
     $("callControls").hidden = state.composingNew || !(boot.callPhones || []).length;
     var target = state.composingNew ? toE164($("newNumber").value) : state.selected;
     $("consentWarning").hidden = !target || mayText(target);
@@ -291,6 +306,8 @@
           var c = body.consented || {};
           Object.keys(c).forEach(function (n) { state.consented[n] = c[n]; });
           state.names = body.names || {};
+          state.deleted = body.deleted || {};
+          state.blocked = body.blocked || {};
           state.loaded = true;
           $("loadError").hidden = true;
           render();
@@ -387,6 +404,7 @@
 
   // ------------------------------------------------------------ Events
   $("list").addEventListener("click", function (e) {
+    if (e.target.id === "blockedToggle") { state.showBlocked = !state.showBlocked; render(); return; }
     var row = e.target.closest("[data-customer]");
     if (row) openConversation(row.getAttribute("data-customer"));
   });
@@ -404,6 +422,37 @@
       state.threadKey = "";
       render();
     });
+  });
+  function hide(mode) {
+    var phone = state.selected;
+    var conv = convFor(phone);
+    return post("hide", { phone: phone, mode: mode, through: conv ? conv.last.at : "" }).then(function (r) {
+      if (!r.ok) { window.alert(r.body.error || "Couldn't save"); return false; }
+      state.deleted = r.body.deleted || {};
+      state.blocked = r.body.blocked || {};
+      return true;
+    });
+  }
+  $("deleteButton").addEventListener("click", function () {
+    var dialog = $("deleteDialog");
+    if (!dialog.showModal) {
+      // Very old browsers: fall back to simple prompts.
+      if (!window.confirm("Delete this conversation?")) return;
+      hide(window.confirm("Also block this number? (spam: rejects calls, no alerts)") ? "block" : "delete")
+        .then(function (ok) { if (ok) closeThread(); });
+      return;
+    }
+    dialog.returnValue = "cancel";
+    dialog.showModal();
+  });
+  $("deleteDialog").addEventListener("close", function () {
+    var choice = $("deleteDialog").returnValue;
+    if (choice !== "delete" && choice !== "block") return;
+    hide(choice).then(function (ok) { if (ok) closeThread(); });
+  });
+  $("unblockButton").addEventListener("click", function () {
+    if (!window.confirm("Unblock " + prettyPhone(state.selected) + "? Their calls will go through and you'll get alerts again.")) return;
+    hide("unblock").then(function (ok) { if (ok) { state.threadKey = ""; render(); } });
   });
   $("brandHome").addEventListener("click", function () {
     closeThread();

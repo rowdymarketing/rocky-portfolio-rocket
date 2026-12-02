@@ -85,6 +85,8 @@ $boot = [
             <select class="input call-from" id="callFrom" title="Phone to ring" hidden></select>
             <button class="primary small" id="callButton">📞 Call</button>
           </div>
+          <button class="ghost delete-btn" id="deleteButton" title="Delete conversation" aria-label="Delete conversation">🗑<span class="label"> Delete</span></button>
+          <button class="ghost" id="unblockButton" hidden>Unblock</button>
         </header>
         <div class="call-status" id="callStatus" hidden></div>
         <div class="messages" id="messages"></div>
@@ -108,6 +110,19 @@ $boot = [
       </div>
     </main>
   </div>
+  <dialog class="dialog" id="deleteDialog">
+    <form method="dialog">
+      <h2>Delete this conversation?</h2>
+      <p><strong>Delete</strong> hides it. If this number texts or calls again, it shows up as new.</p>
+      <p><strong>Delete &amp; block</strong> is for spam: calls from this number are rejected and you won't get alerts from it. You can unblock it later.</p>
+      <p class="subtle">Your Twilio records are kept either way.</p>
+      <div class="dialog-actions">
+        <button class="ghost" value="cancel">Cancel</button>
+        <button class="primary small" value="delete">Delete</button>
+        <button class="primary small danger" value="block">Delete &amp; block</button>
+      </div>
+    </form>
+  </dialog>
   <script>window.INBOX = <?= json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <?php endif; ?>
   <script src="<?= x($asset('inbox.js')) ?>"></script>
