@@ -4,6 +4,14 @@ require __DIR__ . '/lib/templates.php';
 
 $signedIn = is_signed_in();
 $shopName = cfg('shop_name', 'Shop Inbox');
+// The logo from the ordering page on the same website; '' to show the name.
+$logo = cfg('logo_url', '/coffeeordering/logo.png');
+// Shows the logo, or the shop name if the logo can't load.
+$brand = function ($class = 'logo') use ($logo, $shopName) {
+    $name = '<span class="brand-name"' . ($logo ? ' hidden' : '') . '>☕ ' . x($shopName) . '</span>';
+    return ($logo ? '<img class="' . $class . '" src="' . x($logo) . '" alt="' . x($shopName) . '"'
+        . ' onerror="this.hidden=true;this.nextElementSibling.hidden=false">' : '') . $name;
+};
 $asset = function ($file) {
     return 'assets/' . $file . '?v=' . @filemtime(__DIR__ . '/assets/' . $file);
 };
@@ -19,19 +27,22 @@ $boot = [
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#3b2a20">
+  <meta name="theme-color" content="#1f5a66">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Inbox">
   <title>Shop Inbox</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
   <link rel="stylesheet" href="<?= x($asset('inbox.css')) ?>">
 </head>
 <body>
 <?php if (!$signedIn): ?>
   <div class="page">
     <form class="login" id="login">
-      <div class="mark">☕</div>
-      <h1><?= x($shopName) ?></h1>
+      <h1><?= $brand('logo logo-big') ?></h1>
+      <div class="caption">Shop Inbox</div>
       <p>Voicemails and texts for the shop number.</p>
       <input class="input" type="password" id="password" placeholder="Staff password" autofocus autocomplete="current-password">
       <div class="error" id="loginError" hidden></div>
@@ -43,8 +54,9 @@ $boot = [
     <aside class="sidebar">
       <header class="sidebar-header">
         <div>
-          <button class="brand" id="brandHome" title="Home">☕ <?= x($shopName) ?></button>
-          <div class="subtle"><?= x(pretty_phone(cfg('twilio_phone_number'))) ?></div>
+          <button class="brand" id="brandHome" title="Home"><?= $brand() ?></button>
+          <div class="caption">Shop Inbox</div>
+          <div class="caption phone"><?= x(pretty_phone(cfg('twilio_phone_number'))) ?></div>
         </div>
         <div class="header-actions">
           <button class="primary small" id="newText">New text</button>
@@ -58,7 +70,7 @@ $boot = [
 
     <main class="thread">
       <div class="placeholder" id="placeholder">
-        <div class="mark">☕</div>
+        <?= $brand('logo logo-big') ?>
         <p>Pick a conversation, or start a new text.</p>
       </div>
       <div class="thread-view" id="threadView" hidden>

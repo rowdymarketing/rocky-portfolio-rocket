@@ -8,6 +8,10 @@ return [
 
     'shop_name' => 'Coffee Ever After',
 
+    // Logo shown in the inbox. By default it uses the ordering page's logo on
+    // this same website. Set to '' to show the shop name instead.
+    // 'logo_url' => '/coffeeordering/logo.png',
+
     // Your website address (no trailing slash) and the folder this lives in.
     'site_url'   => 'https://coffeeeverafter.com',
     'inbox_path' => '/inbox',
