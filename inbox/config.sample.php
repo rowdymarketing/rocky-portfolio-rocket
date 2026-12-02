@@ -41,6 +41,14 @@ return [
     // consent_greeting_text (in double quotes), and keep the parts about
     // texting, rates, HELP/STOP, the website, and "press 1".
     'consent_greeting_text' => '',
+
+    // What callers hear next (leave '' to use the built-in wording):
+    // after pressing 1 (keep "you've agreed to receive text replies"),
+    'consent_confirmed_text' => '',
+    // if they didn't press 1 the first time (asked once more),
+    'consent_reprompt_text' => '',
+    // and if they still didn't press 1 (no message is taken).
+    'consent_declined_text' => '',
     // Or a link to an MP3 of your own voice saying the same things.
     'greeting_audio_url' => '',
 

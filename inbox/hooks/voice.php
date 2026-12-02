@@ -50,17 +50,20 @@ if ($step === 'consent') {
 
     if (!$agreed && $attempt < 2) {
         // One more chance: many callers miss the first prompt.
-        twiml(gather($hooks, 2, say("We reply to messages by text only. To leave a message and get a text reply, press 1 now.")));
+        twiml(gather($hooks, 2, say(cfg('consent_reprompt_text')
+            ?: "We reply to messages by text only. To leave a message and get a text reply, press 1 now.")));
     }
 
     consent_record($from, $callSid, $agreed);
 
     if (!$agreed) {
-        twiml(say("No problem. You're welcome to text us anytime at this number, or visit us at the shop. Thanks for calling, goodbye!")
+        twiml(say(cfg('consent_declined_text')
+            ?: "No problem. You're welcome to text us anytime at this number, or visit us at the shop. Thanks for calling, goodbye!")
             . '<Hangup/>');
     }
 
-    twiml(say("Thank you. You've agreed to receive text replies from $shop about your question. Please leave your name and message after the beep.")
+    twiml(say(cfg('consent_confirmed_text')
+            ?: "Thank you. You've agreed to receive text replies from $shop about your question. Please leave your name and message after the beep.")
         . '<Record action="' . x("$hooks/voicemail-done.php?consent=1") . '" method="POST"'
         . ' maxLength="' . (int) cfg('voicemail_max_seconds', 120) . '"'
         . ' playBeep="true" finishOnKey="#" timeout="5" trim="trim-silence"'
