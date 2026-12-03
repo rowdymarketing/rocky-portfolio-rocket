@@ -90,6 +90,15 @@ numbers are listed under "🚫 Blocked numbers" at the bottom of the list, where
 you can unblock them. Twilio's records are never erased. Saved in
 `inbox/data/hidden.json` (blocked from the web).
 
+To have shop calls ring staff cells first, list them in `forward_to_numbers`.
+Cells show the shop number as the caller ID (save it as a contact with its own
+ringtone). When you pick up you hear "<shop> call from <name or number>.
+Press 1, or say yes, to answer." Decline, ignore, or let your own voicemail
+pick up, and the caller goes to the shop greeting and voicemail instead.
+Answered calls show in the inbox and send no alert. Settings:
+`ring_seconds`, `forward_caller_id` ('shop' or 'caller'),
+`announce_forwarded_calls` (true/false).
+
 To call a customer, tap **📞 Call** in their conversation. Twilio rings the
 staff member's cell; answer and press 1 or say "yes", and it connects the
 customer, who sees the shop number. Calls appear in the conversation.

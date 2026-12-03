@@ -84,7 +84,10 @@ function load_inbox($customer = null)
         // If calls ring staff phones first, answered calls have a completed
         // "child" call. Those aren't missed.
         $answered = [];
-        if (cfg('forward_to_numbers')) {
+        if (cfg('forward_to_numbers') && function_exists('announce_forwarded_calls') && announce_forwarded_calls()) {
+            // Only calls a staff member accepted (pressed 1 / said yes).
+            $answered = answered_read();
+        } elseif (cfg('forward_to_numbers')) {
             $legs = twilio_api('GET', '/Calls.json', ['StartTime>' => $oldest, 'Status' => 'completed', 'PageSize' => 400]);
             foreach ($legs['calls'] as $leg) {
                 if (!empty($leg['parent_call_sid'])) {
@@ -111,7 +114,17 @@ function load_inbox($customer = null)
                     'askedForText'     => $t && function_exists('transcript_asks_for_text')
                         && transcript_asks_for_text($t['transcription_text']),
                 ];
-            } elseif (!isset($answered[$c['sid']])) {
+            } elseif (isset($answered[$c['sid']])) {
+                $items[] = [
+                    'id'        => $c['sid'],
+                    'kind'      => 'answered',
+                    'direction' => 'event',
+                    'customer'  => $c['from'],
+                    'body'      => '',
+                    'at'        => iso($c['date_created']),
+                    'duration'  => (int) $c['duration'],
+                ];
+            } else {
                 $items[] = [
                     'id'        => $c['sid'],
                     'kind'      => 'missed',

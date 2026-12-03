@@ -2,13 +2,15 @@
 // Incoming call. Set as the Twilio number's "A call comes in" webhook:
 //   https://coffeeeverafter.com/inbox/hooks/voice.php  (HTTP POST)
 //
-// Flow: (optional: ring staff phones) -> greeting that offers text replies
+// Flow: (optional: ring staff phones, which show the shop number and hear who's
+// calling before they connect) -> greeting that offers text replies
 // ("press 1 or say yes if it's OK to text you") -> voicemail with transcript. Everyone can
 // leave a message; only callers who pressed 1 are marked OK to text. Others
 // get a call back from the inbox's Call button.
 require __DIR__ . '/../lib/core.php';
 require __DIR__ . '/../lib/hidden.php';
 require __DIR__ . '/../lib/consent.php';
+require __DIR__ . '/../lib/answered.php';
 
 $params = read_twilio_webhook();
 $hooks = rtrim(cfg('inbox_path', '/inbox'), '/') . '/hooks';
@@ -78,17 +80,29 @@ if ($step === 'consent') {
 
 if ($step === 'after-dial') {
     // We rang staff phones first. If someone answered, the call is done.
-    $answered = isset($params['DialCallStatus']) && $params['DialCallStatus'] === 'completed';
+    $answered = call_was_answered(
+        isset($params['CallSid']) ? $params['CallSid'] : '',
+        isset($params['DialCallStatus']) ? $params['DialCallStatus'] : ''
+    );
     twiml($answered ? '<Hangup/>' : greeting_twiml($hooks));
 }
 
 $forward = (array) cfg('forward_to_numbers', []);
 if ($forward) {
     $numbers = '';
+    $from = isset($params['From']) ? $params['From'] : '';
+    // The announcement ("Shop call from Maria. Press 1 to answer") plays to
+    // whoever picks up, so a cell's own voicemail never takes the message.
+    $whisper = announce_forwarded_calls()
+        ? ' url="' . x("$hooks/whisper.php?caller=" . rawurlencode($from)) . '" method="POST"'
+        : '';
     foreach ($forward as $n) {
-        $numbers .= '<Number>' . x($n) . '</Number>';
+        $numbers .= '<Number' . $whisper . '>' . x($n) . '</Number>';
     }
-    $callerId = isset($params['From']) ? ' callerId="' . x($params['From']) . '"' : '';
+    // Staff phones show the shop number, so a shop call is easy to spot (save
+    // it as a contact with its own ringtone). 'caller' shows the customer's.
+    $showCaller = cfg('forward_caller_id', 'shop') === 'caller' && $from !== '';
+    $callerId = ' callerId="' . x($showCaller ? $from : cfg('twilio_phone_number')) . '"';
     twiml('<Dial timeout="' . (int) cfg('ring_seconds', 15) . '"' . $callerId
         . ' action="' . x("$hooks/voice.php?step=after-dial") . '" method="POST">'
         . $numbers . '</Dial>');

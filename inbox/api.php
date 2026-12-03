@@ -6,6 +6,7 @@ require __DIR__ . '/lib/consent.php';
 require __DIR__ . '/lib/templates.php';
 require __DIR__ . '/lib/names.php';
 require __DIR__ . '/lib/hidden.php';
+require __DIR__ . '/lib/answered.php';
 
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 $method = $_SERVER['REQUEST_METHOD'];

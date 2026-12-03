@@ -5,6 +5,7 @@ require __DIR__ . '/../lib/core.php';
 require __DIR__ . '/../lib/hidden.php';
 require __DIR__ . '/../lib/names.php';
 require __DIR__ . '/../lib/consent.php';
+require __DIR__ . '/../lib/answered.php';
 
 $params = read_twilio_webhook();
 if (!cfg('notify_missed_calls', true) || (isset($params['CallStatus']) ? $params['CallStatus'] : '') !== 'completed') {
@@ -18,13 +19,11 @@ sleep(4);
 
 try {
     $recordings = twilio_api('GET', '/Recordings.json', ['CallSid' => $callSid, 'PageSize' => 1]);
-    $answered = cfg('forward_to_numbers')
-        ? twilio_api('GET', '/Calls.json', ['ParentCallSid' => $callSid, 'Status' => 'completed', 'PageSize' => 1])
-        : ['calls' => []];
+    $answered = cfg('forward_to_numbers') && call_was_answered($callSid);
 
     // Voicemails get their own alert, and answered calls need none.
     $from = isset($params['From']) ? $params['From'] : '';
-    if (empty($recordings['recordings']) && empty($answered['calls']) && !is_blocked($from)) {
+    if (empty($recordings['recordings']) && !$answered && !is_blocked($from)) {
         $next = consent_for_number($from)
             ? "They've agreed to texts. Text or call them: " . portal_link($from)
             : "They haven't agreed to texts. Call them back from the inbox: " . portal_link($from);

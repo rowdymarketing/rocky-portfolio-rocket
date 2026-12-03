@@ -85,6 +85,7 @@
   function preview(item) {
     if (item.kind === "voicemail") return "🎙 Voicemail" + (item.body ? ": " + item.body : "");
     if (item.kind === "missed") return "📵 Missed call";
+    if (item.kind === "answered") return "📞 Answered call";
     if (item.kind === "call") return "📞 You called";
     return (item.direction === "out" ? "You: " : "") + (item.body || (item.media && item.media.length ? "📷 Photo" : ""));
   }
@@ -222,6 +223,9 @@
       var talked = i.status === "completed" && i.duration > 0;
       return '<div class="event">📞 ' + (talked ? "You called · " + duration(i.duration) : "You called · no answer") +
         " · " + esc(when(i.at, true)) + "</div>";
+    }
+    if (i.kind === "answered") {
+      return '<div class="event">📞 Answered on a staff phone · ' + duration(i.duration) + " · " + esc(when(i.at, true)) + "</div>";
     }
     if (i.kind === "missed") {
       return '<div class="event">📵 Missed call, no voicemail · ' + esc(when(i.at, true)) + "</div>";

@@ -36,7 +36,15 @@ return [
     // Ring these phones first, then go to voicemail. Leave empty to go
     // straight to voicemail.
     'forward_to_numbers' => [],
-    'ring_seconds'       => 15,
+    'ring_seconds'       => 20,
+    // Forwarded calls show the shop number on your cell ('shop'), so save it as
+    // a contact with its own ringtone. 'caller' shows the customer's number.
+    'forward_caller_id' => 'shop',
+    // When you pick up, you hear "Shop call from Maria. Press 1, or say yes,
+    // to answer." Calls you don't accept (or that your own voicemail picks up)
+    // go to the shop voicemail. Set to false to connect as soon as you answer
+    // (then keep ring_seconds at 15 or less).
+    'announce_forwarded_calls' => true,
 
     // Voicemail greeting. Leave these '' to use the built-in wording, which
     // uses shop_name and covers what carriers require: callers press 1 if it's
